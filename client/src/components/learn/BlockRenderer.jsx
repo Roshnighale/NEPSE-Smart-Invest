@@ -15,13 +15,18 @@ export function RichText({ text }) {
   );
 }
 
-/** Splits text on blank lines into separate paragraphs. */
+/** Splits text on blank lines into paragraphs; single line breaks become <br />. */
 function Paragraphs({ text }) {
   return String(text)
     .split(/\n\s*\n/)
     .map((para, i) => (
       <p key={i}>
-        <RichText text={para} />
+        {para.split('\n').map((line, j) => (
+          <span key={j}>
+            {j > 0 && <br />}
+            <RichText text={line} />
+          </span>
+        ))}
       </p>
     ));
 }

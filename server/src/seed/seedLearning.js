@@ -16,6 +16,8 @@ const glossary = require('./learning/glossary');
 // Lesson files by category slug. Categories without a file have no lessons yet.
 const lessonFiles = {
   'stock-market-basics': require('./learning/lessons/stockMarketBasics'),
+  'investment-fundamentals': require('./learning/lessons/investmentFundamentals'),
+  'technical-analysis': require('./learning/lessons/technicalAnalysis'),
 };
 
 async function seedLearning({ log = console.log } = {}) {

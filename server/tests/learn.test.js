@@ -73,6 +73,20 @@ describe('GET /api/learn/lessons/:category/:lesson', () => {
     assert.equal(res.body.isCompleted, null); // guest
   });
 
+  test('Next / Previous cross from one category into the next', async () => {
+    const last = await request(app).get('/api/learn/lessons/stock-market-basics/how-to-buy-and-sell-shares');
+    assert.equal(last.body.next.path, '/learn/investment-fundamentals/types-of-investments');
+
+    const first = await request(app).get('/api/learn/lessons/investment-fundamentals/types-of-investments');
+    assert.equal(first.body.prev.path, '/learn/stock-market-basics/how-to-buy-and-sell-shares');
+  });
+
+  test('formula blocks are returned with their expression', async () => {
+    const res = await request(app).get('/api/learn/lessons/technical-analysis/rsi');
+    const formulaBlock = res.body.lesson.blocks.find((b) => b.type === 'formula');
+    assert.ok(formulaBlock.text.includes('RSI = 100'));
+  });
+
   test('first lesson has no previous lesson', async () => {
     const res = await request(app).get('/api/learn/lessons/stock-market-basics/what-is-the-stock-market');
     assert.equal(res.body.prev, null);
@@ -165,6 +179,13 @@ describe('GET /api/glossary', () => {
     assert.ok(letter.body.terms.every((t) => t.letter === 'M'));
     const mero = letter.body.terms.find((t) => t.term === 'Mero Share');
     assert.equal(mero.relatedLesson.path, '/learn/stock-market-basics/mero-share');
+  });
+
+  test('matches the start of words only', async () => {
+    const res = await request(app).get('/api/glossary?q=rsi');
+    const terms = res.body.terms.map((t) => t.term);
+    assert.ok(terms.includes('RSI (Relative Strength Index)'));
+    assert.ok(!terms.includes('Diversification'));
   });
 
   test('treats regex characters in search as plain text', async () => {

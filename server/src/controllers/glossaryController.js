@@ -14,7 +14,8 @@ async function listTerms(req, res) {
 
   const filter = {};
   if (q) {
-    const pattern = new RegExp(escapeRegex(q), 'i');
+    // \b = match at the start of a word, so "rsi" finds "RSI" but not "diveRSIfication".
+    const pattern = new RegExp(`\\b${escapeRegex(q)}`, 'i');
     filter.$or = [{ term: pattern }, { definition: pattern }];
   }
   if (/^[A-Z#]$/.test(letter)) filter.letter = letter;

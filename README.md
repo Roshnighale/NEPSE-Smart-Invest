@@ -120,7 +120,7 @@ API endpoints are documented in [docs/API.md](docs/API.md).
 | 2 | Frontend foundation, design system, navigation, home page | ✅ Done |
 | 3 | Authentication and user roles | ✅ Done |
 | 4 | User dashboard | ✅ Done |
-| 5 | W3Schools-style learning module | 🔶 In progress — system + Stock Market Basics (9 lessons) + glossary done; categories 2–5 being written |
+| 5 | W3Schools-style learning module | 🔶 In progress — system, glossary (83 terms) and 22 of 33 lessons done (Basics, Investment Fundamentals, Technical Analysis); Fundamental Analysis and Risk Management next |
 | 6 | Company explorer and historical datasets | Planned |
 | 7 | Technical analysis | Planned |
 | 8 | Fundamental analysis | Planned |
