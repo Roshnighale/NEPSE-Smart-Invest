@@ -98,6 +98,30 @@ All prices come from stored historical datasets. "Latest" means the last day sto
 
 Real prices are imported with `npm run import:prices` — see [DATA_IMPORT.md](DATA_IMPORT.md).
 
+## Technical analysis (Phase 7)
+
+| Method | Path | Access | Success |
+|---|---|---|---|
+| GET | `/analysis/technical/:symbol` | Public | 200 `{ company, range, settings, tradingDaysUsed, series, latest, signals, longTerm, datasets }` |
+
+Query parameters (all optional — defaults are the standard values taught in the lessons):
+
+| Parameter | Default | Allowed |
+|---|---|---|
+| `range` | `6M` | `1M, 3M, 6M, 1Y, 2Y, ALL` |
+| `smaPeriod` / `emaPeriod` | 20 / 20 | 2–200 |
+| `rsiPeriod` | 14 | 2–50 |
+| `macdFast` / `macdSlow` / `macdSignal` | 12 / 26 / 9 | 2–50 / 3–100 / 2–50, fast < slow |
+| `bbPeriod` / `bbStdDev` | 20 / 2 | 5–100 / 1–3 |
+
+- Indicators are calculated over the **whole** stored history, then cut to `range`, so there is no warm-up gap at the start of the chart. Warm-up positions in the full history are `null`.
+- `series`: `dates, close, sma, ema, rsi, macd, signal, histogram, bbUpper, bbMiddle, bbLower` (same length).
+- `signals`: `[{ indicator, tone: positive|negative|neutral, title, text }]` — educational descriptions of the latest values, never buy/sell instructions. "Not enough data" is returned instead of guessing.
+- `longTerm`: 50-day vs 200-day SMA and any golden/death cross in the last 20 trading days (needs ≥ 200 days).
+- Errors: 400 invalid setting/range, 404 unknown company, 422 company has no imported prices.
+
+Formulas live in `server/src/utils/indicators.js` (pure functions) and are unit-tested in `server/tests/indicators.test.js`, including the worked examples from the lessons (SMA 410 → 416, EMA 416.67, RSI 66.67, Bollinger 470–530 / 12%).
+
 ## Admin (Phase 3 — expanded in Phase 11)
 
 | Method | Path | Access | Success |

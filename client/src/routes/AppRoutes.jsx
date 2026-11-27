@@ -7,10 +7,6 @@ import LearnCatalogPage from '../pages/learn/LearnCatalogPage';
 import LessonPage from '../pages/learn/LessonPage';
 import GlossaryPage from '../pages/GlossaryPage';
 import CompaniesPage from '../pages/companies/CompaniesPage';
-// Pages with charts are loaded only when opened, so the Chart.js library
-// is not downloaded by visitors who never view a chart (faster first load).
-const CompanyPage = lazy(() => import('../pages/companies/CompanyPage'));
-const ComparePage = lazy(() => import('../pages/companies/ComparePage'));
 import SearchPage from '../pages/SearchPage';
 import AboutPage from '../pages/AboutPage';
 import DisclaimerPage from '../pages/DisclaimerPage';
@@ -23,6 +19,12 @@ import DashboardPage from '../pages/dashboard/DashboardPage';
 import ComingSoonPage from '../pages/ComingSoonPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import { plannedPages } from './plannedPages';
+
+// Pages with charts are loaded only when opened, so the Chart.js library
+// is not downloaded by visitors who never view a chart (faster first load).
+const CompanyPage = lazy(() => import('../pages/companies/CompanyPage'));
+const ComparePage = lazy(() => import('../pages/companies/ComparePage'));
+const TechnicalAnalysisPage = lazy(() => import('../pages/analysis/TechnicalAnalysisPage'));
 
 /*
  * All website routes live here.
@@ -43,6 +45,7 @@ export default function AppRoutes() {
         <Route path="/companies" element={<CompaniesPage />} />
         <Route path="/companies/:symbol" element={<CompanyPage />} />
         <Route path="/compare" element={<ComparePage />} />
+        <Route path="/analysis/technical" element={<TechnicalAnalysisPage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/disclaimer" element={<DisclaimerPage />} />

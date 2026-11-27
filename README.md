@@ -23,27 +23,27 @@ nepse smart/
 │       ├── context/       AuthContext (who is logged in)
 │       ├── hooks/         useAuth
 │       ├── data/          learningCatalog.js, siteConfig.js
-│       ├── pages/         home/, learn/, auth/, account/, dashboard/, companies/, Glossary, Search, About, Disclaimer, ComingSoon, NotFound
+│       ├── pages/         home/, learn/, auth/, account/, dashboard/, companies/, analysis/, Glossary, Search, About, Disclaimer, ComingSoon, NotFound
 │       ├── routes/        AppRoutes, ProtectedRoute (+ GuestOnlyRoute), plannedPages
-│       ├── styles/        variables, base, layout, components, pages, auth, dashboard, learn, market (.css)
+│       ├── styles/        variables, base, layout, components, pages, auth, dashboard, learn, market, analysis (.css)
 │       └── utils/         format.js, validation.js, text.js
 ├── server/                Express REST API
 │   ├── src/
 │   │   ├── config/        env.js, db.js
 │   │   ├── models/        User, ActivityLog, LearningCategory, Lesson, LearningProgress, GlossaryTerm,
 │   │   │                  Company, PriceHistory, FinancialReport, Dataset
-│   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search, company, market
-│   │   ├── services/      learningService, marketService, priceImportService (CSV)
-│   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search, company, market
+│   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search, company, market, analysis
+│   │   ├── services/      learningService, marketService, priceImportService (CSV), technicalService
+│   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search, company, market, analysis
 │   │   ├── middleware/    auth (protect/authorize), validate, sanitize, rateLimiters, errorHandler
 │   │   ├── validators/    authValidators.js
-│   │   ├── utils/         ApiError, token, sendEmail
+│   │   ├── utils/         ApiError, token, sendEmail, indicators (SMA, EMA, RSI, MACD, Bollinger)
 │   │   ├── scripts/       createAdmin, ensureAdmin, importPrices, generateSampleData
 │   │   ├── seed/          seedLearning.js + learning/ content; seedMarket.js + market/ (companies, sample CSVs, financials)
 │   │   ├── app.js         Express app (middleware + routes)
 │   │   ├── server.js      starts the API (MongoDB Atlas)
 │   │   └── devMemoryServer.js  starts the API with a local dev database
-│   └── tests/             auth, dashboard, learn, market tests (node:test + Supertest)
+│   └── tests/             auth, dashboard, learn, market, indicators, technical tests (node:test + Supertest)
 └── docs/                  PHASE1_PLAN.md, API.md, DATA_IMPORT.md
 ```
 
@@ -129,8 +129,8 @@ API endpoints are documented in [docs/API.md](docs/API.md).
 | 4 | User dashboard | ✅ Done |
 | 5 | W3Schools-style learning module (33 lessons, 116-term glossary, site search) | ✅ Done |
 | 6 | Company explorer and historical datasets | ✅ Done |
-| 7 | Technical analysis | ⏳ Next |
-| 8 | Fundamental analysis | Planned |
+| 7 | Technical analysis (MA, EMA, RSI, MACD, Bollinger Bands) | ✅ Done |
+| 8 | Fundamental analysis | ⏳ Next |
 | 9 | Virtual trading engine | Planned |
 | 10 | Portfolio, watchlist, trading journal | Planned |
 | 11 | Calculators and admin panel | Planned |

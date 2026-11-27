@@ -166,6 +166,11 @@ export default function CompanyPage() {
         </section>
 
         <div className="explorer-footer">
+          {quote && (
+            <Link to={`/analysis/technical?symbol=${company.symbol}`} className="btn btn--primary">
+              <Icon name="chart" size={16} /> Technical analysis
+            </Link>
+          )}
           <Link to={`/compare?symbols=${company.symbol}`} className="btn btn--outline">
             <Icon name="swap" size={16} /> Compare with other companies
           </Link>

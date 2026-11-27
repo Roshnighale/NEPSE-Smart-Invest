@@ -17,14 +17,7 @@ export const plannedPages = [
     features: ['Latest announcements', 'Managed from the admin panel'],
   },
 
-  // ---- Phase 7 & 8: Analysis ----
-  {
-    path: '/analysis/technical',
-    title: 'Technical analysis',
-    phase: 7,
-    summary: 'Apply technical indicators to historical NEPSE price data.',
-    features: ['MA and EMA', 'RSI', 'MACD', 'Bollinger Bands', 'Formula and explanation for each indicator'],
-  },
+  // ---- Phase 8: Analysis ----
   {
     path: '/analysis/fundamental',
     title: 'Fundamental analysis',

@@ -22,6 +22,7 @@ const glossaryRoutes = require('./routes/glossaryRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 const companyRoutes = require('./routes/companyRoutes');
 const marketRoutes = require('./routes/marketRoutes');
+const analysisRoutes = require('./routes/analysisRoutes');
 
 const app = express();
 
@@ -55,6 +56,7 @@ app.use('/api/glossary', glossaryRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/companies', companyRoutes);
 app.use('/api/market', marketRoutes);
+app.use('/api/analysis', analysisRoutes);
 
 // ---- Errors (must be last) ----
 app.use(notFound);

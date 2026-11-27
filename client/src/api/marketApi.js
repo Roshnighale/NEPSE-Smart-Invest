@@ -11,3 +11,8 @@ export const marketApi = {
   compare: (symbols, range = '1Y') => api.get('/companies/compare', { params: { symbols: symbols.join(','), range } }).then((r) => r.data),
   getSummary: () => api.get('/market/summary').then((r) => r.data),
 };
+
+export const analysisApi = {
+  technical: (symbol, range, settings = {}) =>
+    api.get(`/analysis/technical/${encodeURIComponent(symbol)}`, { params: { range, ...settings } }).then((r) => r.data),
+};

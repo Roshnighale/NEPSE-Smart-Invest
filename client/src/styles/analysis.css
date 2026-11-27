@@ -1,0 +1,232 @@
+/* =========================================================
+   Technical analysis page: controls, readings, indicator panels
+   ========================================================= */
+
+.ta-controls {
+  margin-bottom: var(--sp-5);
+}
+
+.ta-controls__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-5);
+  align-items: flex-end;
+}
+
+.ta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--fs-sm);
+}
+
+.ta-field > span,
+.ta-field > legend {
+  font-weight: 600;
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--grey-600);
+}
+
+.ta-field select {
+  min-width: 300px;
+}
+
+.ta-toggles {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ta-toggles legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.ta-settings {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--grey-100);
+}
+
+.ta-settings summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  color: var(--color-primary);
+}
+
+.ta-settings form {
+  margin-top: var(--sp-3);
+}
+
+.ta-settings__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.ta-settings .alert {
+  margin-bottom: var(--sp-3);
+}
+
+.ta-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.ta-title h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.ta-section-title {
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-1);
+}
+
+.ta-note {
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Readings ---------- */
+.ta-readings {
+  margin-bottom: var(--sp-5);
+}
+
+.ta-readings__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+}
+
+.reading {
+  padding: var(--sp-4);
+  background: var(--white);
+  border: 1px solid var(--color-border);
+  border-left: 5px solid var(--grey-300);
+  border-radius: var(--radius);
+}
+
+.reading--positive { border-left-color: var(--gain); }
+.reading--negative { border-left-color: var(--loss); }
+
+.reading__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-xs);
+}
+
+.reading__indicator {
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--grey-600);
+}
+
+.reading__tone {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--grey-600);
+}
+
+.reading--positive .reading__tone { color: var(--gain); }
+.reading--negative .reading__tone { color: var(--loss); }
+
+.reading h3 {
+  font-size: var(--fs-base);
+  margin-bottom: var(--sp-1);
+}
+
+.reading p:last-child {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--grey-600);
+}
+
+/* ---------- Panels ---------- */
+.ta-panel {
+  margin-bottom: var(--sp-5);
+}
+
+.ta-panel .card__title small {
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+
+.ta-chart {
+  position: relative;
+}
+
+.ta-chart--price {
+  height: 380px;
+}
+
+.ta-chart--small {
+  height: 220px;
+}
+
+.ta-help-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+.ta-help {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  background: var(--grey-50);
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+}
+
+.ta-help summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--green-700);
+}
+
+.ta-help__formula {
+  display: block;
+  margin: var(--sp-3) 0 var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--navy-900);
+  color: #e5ecf5;
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+  font-size: var(--fs-xs);
+}
+
+.ta-help p {
+  margin-bottom: var(--sp-2);
+  color: var(--grey-600);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .ta-readings__grid { grid-template-columns: 1fr 1fr; }
+  .ta-settings__grid { grid-template-columns: repeat(2, 1fr); }
+  .ta-help-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .ta-readings__grid { grid-template-columns: 1fr; }
+  .ta-field select { min-width: 0; width: 100%; }
+  .ta-field { width: 100%; }
+  .ta-chart--price { height: 280px; }
+}

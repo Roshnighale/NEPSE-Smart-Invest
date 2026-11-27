@@ -2,9 +2,22 @@
  * Registers the Chart.js pieces we use (keeps the bundle smaller than
  * registering everything) and holds shared chart styling.
  */
-import { BarElement, CategoryScale, Chart, Filler, Legend, LinearScale, LineElement, PointElement, Tooltip } from 'chart.js';
+import {
+  BarController,
+  BarElement,
+  CategoryScale,
+  Chart,
+  Filler,
+  Legend,
+  LinearScale,
+  LineController,
+  LineElement,
+  PointElement,
+  Tooltip,
+} from 'chart.js';
 
-Chart.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Filler, Tooltip, Legend);
+// Controllers are needed for mixed charts (e.g. MACD: bars + lines in one chart).
+Chart.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, LineController, BarController, Filler, Tooltip, Legend);
 
 Chart.defaults.font.family = '"Segoe UI", "Source Sans 3", system-ui, -apple-system, Roboto, Arial, sans-serif';
 Chart.defaults.font.size = 12;
