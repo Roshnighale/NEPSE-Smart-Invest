@@ -158,7 +158,7 @@ export default function CompanyPage() {
                 </table>
               </div>
               <p className="chart-help">
-                Dividends are shown as a percentage of the NPR 100 face value. Ratios such as EPS, P/E, ROE and ROA are calculated from these figures in the Fundamental Analysis tool.
+                Dividends are shown as a percentage of the NPR 100 face value. Ratios such as EPS, P/E, ROE and ROA are calculated from these figures in the Fundamental Analysis tool (button below).
               </p>
               <DatasetNotice datasets={financialDatasets} compact />
             </>
@@ -169,6 +169,11 @@ export default function CompanyPage() {
           {quote && (
             <Link to={`/analysis/technical?symbol=${company.symbol}`} className="btn btn--primary">
               <Icon name="chart" size={16} /> Technical analysis
+            </Link>
+          )}
+          {financials.length > 0 && (
+            <Link to={`/analysis/fundamental?symbol=${company.symbol}`} className="btn btn--primary">
+              <Icon name="bars" size={16} /> Fundamental analysis
             </Link>
           )}
           <Link to={`/compare?symbols=${company.symbol}`} className="btn btn--outline">

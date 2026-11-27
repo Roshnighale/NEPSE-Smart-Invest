@@ -1,11 +1,13 @@
 /*
- * Technical analysis on stored historical prices (educational only).
+ * Technical and fundamental analysis on stored educational datasets.
  */
 const Company = require('../models/Company');
 const PriceHistory = require('../models/PriceHistory');
 const ApiError = require('../utils/ApiError');
 const { buildTechnicalReport } = require('../services/technicalService');
-const { datasetInfo, RANGES } = require('../services/marketService');
+const { buildFundamentalReport } = require('../services/fundamentalService');
+const FinancialReport = require('../models/FinancialReport');
+const { datasetInfo, latestQuotes, RANGES } = require('../services/marketService');
 
 // Default settings — the standard values taught in the lessons
 const DEFAULTS = { smaPeriod: 20, emaPeriod: 20, rsiPeriod: 14, macdFast: 12, macdSlow: 26, macdSignal: 9, bbPeriod: 20, bbStdDev: 2 };
@@ -41,4 +43,45 @@ async function technical(req, res) {
   });
 }
 
-module.exports = { technical, DEFAULTS };
+// GET /api/analysis/fundamental/:symbol
+async function fundamental(req, res) {
+  const symbol = req.params.symbol.toUpperCase();
+  const company = await Company.findOne({ symbol, isActive: true }).lean();
+  if (!company) throw new ApiError(404, `Company "${symbol}" not found`);
+
+  const reports = await FinancialReport.find({ company: company._id, period: 'Annual' }).sort({ fiscalYear: -1 }).lean();
+  if (reports.length === 0) {
+    throw new ApiError(422, `No financial figures are available for ${symbol} yet, so ratios cannot be calculated`);
+  }
+
+  // Latest annual report of every OTHER active company that has financial figures
+  const otherCompanies = await Company.find({ isActive: true, _id: { $ne: company._id } }).lean();
+  const otherReports = await FinancialReport.aggregate([
+    { $match: { company: { $in: otherCompanies.map((c) => c._id) }, period: 'Annual' } },
+    { $sort: { fiscalYear: -1 } },
+    { $group: { _id: '$company', report: { $first: '$$ROOT' } } },
+  ]);
+  const quotes = await latestQuotes([company._id, ...otherReports.map((p) => p._id)]);
+
+  const quote = quotes.get(company._id.toString()) || null;
+  const others = otherReports
+    .map((p) => {
+      const c = otherCompanies.find((x) => x._id.equals(p._id));
+      return { symbol: c.symbol, name: c.name, sector: c.sector, isSample: c.isSample, report: p.report, price: quotes.get(p._id.toString())?.close ?? null };
+    })
+    .sort((a, b) => a.symbol.localeCompare(b.symbol));
+  const peers = others.filter((o) => o.sector === company.sector); // same sector
+
+  const report = buildFundamentalReport({ company, reports, price: quote ? quote.close : null, peers, others });
+  const datasets = await datasetInfo([...reports.map((r) => r.dataset), quote?.datasetId]);
+
+  res.json({
+    success: true,
+    company: { symbol: company.symbol, name: company.name, sector: company.sector, isSample: company.isSample },
+    price: quote ? { close: quote.close, date: quote.date } : null,
+    ...report,
+    datasets,
+  });
+}
+
+module.exports = { technical, fundamental, DEFAULTS };

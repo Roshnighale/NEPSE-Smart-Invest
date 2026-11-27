@@ -17,15 +17,6 @@ export const plannedPages = [
     features: ['Latest announcements', 'Managed from the admin panel'],
   },
 
-  // ---- Phase 8: Analysis ----
-  {
-    path: '/analysis/fundamental',
-    title: 'Fundamental analysis',
-    phase: 8,
-    summary: 'Calculate financial ratios from stored company financial data.',
-    features: ['EPS, P/E, ROE, ROA', 'Book Value per Share, Dividend Yield', 'Clear labels when data is missing'],
-  },
-
   // ---- Phase 9 & 10: Trading ----
   {
     path: '/trade',

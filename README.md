@@ -33,17 +33,17 @@ nepse smart/
 │   │   ├── models/        User, ActivityLog, LearningCategory, Lesson, LearningProgress, GlossaryTerm,
 │   │   │                  Company, PriceHistory, FinancialReport, Dataset
 │   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search, company, market, analysis
-│   │   ├── services/      learningService, marketService, priceImportService (CSV), technicalService
+│   │   ├── services/      learningService, marketService, priceImportService (CSV), technicalService, fundamentalService
 │   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search, company, market, analysis
 │   │   ├── middleware/    auth (protect/authorize), validate, sanitize, rateLimiters, errorHandler
 │   │   ├── validators/    authValidators.js
-│   │   ├── utils/         ApiError, token, sendEmail, indicators (SMA, EMA, RSI, MACD, Bollinger)
+│   │   ├── utils/         ApiError, token, sendEmail, indicators (SMA, EMA, RSI, MACD, Bollinger), ratios (EPS, P/E, ROE, ROA, BVPS, DY)
 │   │   ├── scripts/       createAdmin, ensureAdmin, importPrices, generateSampleData
 │   │   ├── seed/          seedLearning.js + learning/ content; seedMarket.js + market/ (companies, sample CSVs, financials)
 │   │   ├── app.js         Express app (middleware + routes)
 │   │   ├── server.js      starts the API (MongoDB Atlas)
 │   │   └── devMemoryServer.js  starts the API with a local dev database
-│   └── tests/             auth, dashboard, learn, market, indicators, technical tests (node:test + Supertest)
+│   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental tests (node:test + Supertest)
 └── docs/                  PHASE1_PLAN.md, API.md, DATA_IMPORT.md
 ```
 
@@ -130,8 +130,8 @@ API endpoints are documented in [docs/API.md](docs/API.md).
 | 5 | W3Schools-style learning module (33 lessons, 116-term glossary, site search) | ✅ Done |
 | 6 | Company explorer and historical datasets | ✅ Done |
 | 7 | Technical analysis (MA, EMA, RSI, MACD, Bollinger Bands) | ✅ Done |
-| 8 | Fundamental analysis | ⏳ Next |
-| 9 | Virtual trading engine | Planned |
+| 8 | Fundamental analysis (EPS, P/E, ROE, ROA, BVPS, Dividend Yield) | ✅ Done |
+| 9 | Virtual trading engine | ⏳ Next |
 | 10 | Portfolio, watchlist, trading journal | Planned |
 | 11 | Calculators and admin panel | Planned |
 | 12 | Testing, security review, deployment, documentation | Planned |

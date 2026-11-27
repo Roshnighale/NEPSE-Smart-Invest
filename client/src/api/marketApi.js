@@ -15,4 +15,5 @@ export const marketApi = {
 export const analysisApi = {
   technical: (symbol, range, settings = {}) =>
     api.get(`/analysis/technical/${encodeURIComponent(symbol)}`, { params: { range, ...settings } }).then((r) => r.data),
+  fundamental: (symbol) => api.get(`/analysis/fundamental/${encodeURIComponent(symbol)}`).then((r) => r.data),
 };

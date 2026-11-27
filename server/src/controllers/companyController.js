@@ -5,6 +5,9 @@ const Company = require('../models/Company');
 const FinancialReport = require('../models/FinancialReport');
 const ApiError = require('../utils/ApiError');
 const { latestQuotes, companyStats, priceSeries, datasetInfo, RANGES } = require('../services/marketService');
+const { allRatios } = require('../utils/ratios');
+
+const round2 = (n) => (n === null ? null : Math.round(n * 100) / 100);
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -132,6 +135,11 @@ async function compareCompanies(req, res) {
           sharesOutstanding: latestReport.sharesOutstanding,
           cashDividendPct: latestReport.cashDividendPct,
         },
+        latestRatios:
+          latestReport &&
+          Object.fromEntries(
+            Object.entries(allRatios(latestReport, quote ? quote.close : null)).map(([k, v]) => [k, { value: round2(v.value), status: v.status, reason: v.reason }]),
+          ),
         series: series.map((p) => ({ date: p.date, close: p.close })),
         datasetId: quote?.datasetId || null,
       };

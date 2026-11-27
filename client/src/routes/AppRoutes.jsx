@@ -25,6 +25,7 @@ import { plannedPages } from './plannedPages';
 const CompanyPage = lazy(() => import('../pages/companies/CompanyPage'));
 const ComparePage = lazy(() => import('../pages/companies/ComparePage'));
 const TechnicalAnalysisPage = lazy(() => import('../pages/analysis/TechnicalAnalysisPage'));
+const FundamentalAnalysisPage = lazy(() => import('../pages/analysis/FundamentalAnalysisPage'));
 
 /*
  * All website routes live here.
@@ -46,6 +47,7 @@ export default function AppRoutes() {
         <Route path="/companies/:symbol" element={<CompanyPage />} />
         <Route path="/compare" element={<ComparePage />} />
         <Route path="/analysis/technical" element={<TechnicalAnalysisPage />} />
+        <Route path="/analysis/fundamental" element={<FundamentalAnalysisPage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/disclaimer" element={<DisclaimerPage />} />

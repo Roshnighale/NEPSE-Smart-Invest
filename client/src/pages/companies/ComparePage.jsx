@@ -234,6 +234,19 @@ function CompareTable({ companies, colorOf, range }) {
     return first ? ((last - first) / first) * 100 : null;
   };
   const na = <span className="text-muted">Not available</span>;
+  const STATUS = { missing: 'Not available', not_meaningful: 'Not meaningful' };
+  const ratio = (c, key) => {
+    const r = c.latestRatios?.[key];
+    if (!r) return na;
+    if (r.status !== 'ok') {
+      return (
+        <span className="text-muted" title={r.reason}>
+          {STATUS[r.status] || 'Not available'}
+        </span>
+      );
+    }
+    return formatNumber(r.value, 2);
+  };
   const metric = (label, render) => ({ label, render });
   const rows = [
     metric('Sector', (c) => c.sector),
@@ -249,6 +262,13 @@ function CompareTable({ companies, colorOf, range }) {
     metric('Net profit', (c) => (c.latestFinancials ? formatAmount(c.latestFinancials.netProfit) : na)),
     metric('Shareholders’ equity', (c) => (c.latestFinancials ? formatAmount(c.latestFinancials.totalEquity) : na)),
     metric('Cash dividend', (c) => (c.latestFinancials?.cashDividendPct === null || c.latestFinancials?.cashDividendPct === undefined ? na : `${c.latestFinancials.cashDividendPct}%`)),
+    metric('EPS (NPR)', (c) => ratio(c, 'eps')),
+    metric('P/E', (c) => ratio(c, 'pe')),
+    metric('ROE (%)', (c) => ratio(c, 'roe')),
+    metric('ROA (%)', (c) => ratio(c, 'roa')),
+    metric('Book value per share (NPR)', (c) => ratio(c, 'bvps')),
+    metric('P/B', (c) => ratio(c, 'pb')),
+    metric('Dividend yield (%)', (c) => ratio(c, 'dividendYield')),
   ];
 
   return (
@@ -281,7 +301,8 @@ function CompareTable({ companies, colorOf, range }) {
         </table>
       </div>
       <p className="chart-help">
-        Ratios such as P/E, ROE and dividend yield will be added by the Fundamental Analysis tool. Compare companies from the same sector for meaningful results.
+        Ratios use each company’s latest fiscal year and latest stored price. Hover over “Not meaningful” to see why. Compare companies from the same sector for meaningful results —{' '}
+        <Link to={`/analysis/fundamental?symbol=${companies[0]?.symbol || ''}`}>open the full fundamental analysis</Link>.
       </p>
     </section>
   );

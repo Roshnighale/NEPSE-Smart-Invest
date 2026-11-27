@@ -24,4 +24,11 @@ router.get(
   analysis.technical,
 );
 
+router.get(
+  '/fundamental/:symbol',
+  param('symbol').matches(/^[A-Za-z0-9]{2,10}$/).withMessage('Invalid company symbol'),
+  validate,
+  analysis.fundamental,
+);
+
 module.exports = router;

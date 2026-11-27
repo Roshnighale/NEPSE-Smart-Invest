@@ -122,6 +122,27 @@ Query parameters (all optional — defaults are the standard values taught in th
 
 Formulas live in `server/src/utils/indicators.js` (pure functions) and are unit-tested in `server/tests/indicators.test.js`, including the worked examples from the lessons (SMA 410 → 416, EMA 416.67, RSI 66.67, Bollinger 470–530 / 12%).
 
+## Fundamental analysis (Phase 8)
+
+| Method | Path | Access | Success |
+|---|---|---|---|
+| GET | `/analysis/fundamental/:symbol` | Public | 200 `{ company, price, latestFiscalYear, ratios, notes, years, growth, peers, benchmarks, datasets }` |
+
+- `ratios` (latest annual report + latest stored price): `eps, pe, roe, roa, bvps, pb, dividendPerShare, dividendYield, payoutRatio`.
+  Each is `{ value, status, reason?, missing? }` where `status` is:
+  - `ok` — calculated;
+  - `missing` — an input is not in the data (e.g. `missing: ['totalAssets']`);
+  - `not_meaningful` — e.g. P/E when EPS ≤ 0 (a loss);
+  - `not_applicable` — price-based ratios for earlier years (they use the latest price, so are shown for the latest year only).
+- `notes`: plain-language educational explanations for each calculated ratio (never buy/sell advice).
+- `years`: every annual report with its inputs and ratios (newest first). `growth`: net profit, EPS and equity change between the two latest years (only from a positive base).
+- `peers`: other companies in the same sector with financial figures. `benchmarks.{pe, roe, dividendYield}`: median of sector peers, or — when no peer has a value — of all other companies in the dataset (`basis: 'sector' | 'dataset'`).
+- Errors: 404 unknown company; 422 no financial figures available.
+
+`GET /companies/compare` also returns `latestRatios` for each company (same `{ value, status, reason }` shape).
+
+Formulas live in `server/src/utils/ratios.js` and are unit-tested in `server/tests/ratios.test.js` against the lesson example bank (EPS 25, P/E 20, ROE 12.5%, ROA 1%, BVPS 200, P/B 2.5, dividend yield 3%, payout 60%).
+
 ## Admin (Phase 3 — expanded in Phase 11)
 
 | Method | Path | Access | Success |
