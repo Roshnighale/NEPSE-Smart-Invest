@@ -41,7 +41,11 @@ export function AuthProvider({ children }) {
     authApi
       .me()
       .then((data) => setUser(data.user))
-      .catch(() => localStorage.removeItem(TOKEN_KEY))
+      .catch((err) => {
+        // Only forget the token if the server rejected it. If the server was
+        // simply unreachable, keep it so the user stays logged in next time.
+        if (err.response) localStorage.removeItem(TOKEN_KEY);
+      })
       .finally(() => setStatus('ready'));
   }, []);
 

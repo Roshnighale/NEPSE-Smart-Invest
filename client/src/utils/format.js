@@ -32,3 +32,31 @@ export function initials(name = '') {
     .map((part) => part[0]?.toUpperCase() || '')
     .join('');
 }
+
+const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** 2026-11-27 -> "27 November 2026" */
+export function formatDate(value) {
+  if (!value) return '—';
+  return longDate.format(new Date(value));
+}
+
+/** "just now", "5 minutes ago", "3 days ago" … falls back to a date after 30 days. */
+export function formatRelativeTime(value, now = Date.now()) {
+  if (!value) return '—';
+  const seconds = Math.round((now - new Date(value).getTime()) / 1000);
+  if (seconds < 45) return 'just now';
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+  const days = Math.round(hours / 24);
+  if (days <= 30) return `${days} day${days === 1 ? '' : 's'} ago`;
+  return formatDate(value);
+}
+
+/** Whole days between a date and now (minimum 0). */
+export function daysSince(value, now = Date.now()) {
+  if (!value) return 0;
+  return Math.max(0, Math.floor((now - new Date(value).getTime()) / 86400000));
+}

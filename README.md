@@ -13,23 +13,23 @@ BIT Final-Year Project · MERN Stack (MongoDB, Express.js, React.js, Node.js)
 nepse smart/
 ├── client/                React frontend (Vite)
 │   └── src/
-│       ├── api/           axios.js (shared client + token), authApi.js
+│       ├── api/           axios.js (shared client + token), authApi.js, dashboardApi.js
 │       ├── components/
-│       │   ├── common/    Icon, BrandLogo, SearchBox, Feedback, PageHeader, FormField
+│       │   ├── common/    Icon, BrandLogo, SearchBox, Feedback, PageHeader, FormField, StatCard
 │       │   └── layout/    Navbar, UserMenu, TopicBar, Footer, MainLayout
 │       ├── context/       AuthContext (who is logged in)
 │       ├── hooks/         useAuth
 │       ├── data/          learningCatalog.js, siteConfig.js
-│       ├── pages/         home/, learn/, auth/, account/, Search, About, Disclaimer, ComingSoon, NotFound
+│       ├── pages/         home/, learn/, auth/, account/, dashboard/, Search, About, Disclaimer, ComingSoon, NotFound
 │       ├── routes/        AppRoutes, ProtectedRoute (+ GuestOnlyRoute), plannedPages
-│       ├── styles/        variables, base, layout, components, pages, auth (.css)
+│       ├── styles/        variables, base, layout, components, pages, auth, dashboard (.css)
 │       └── utils/         format.js, validation.js
 ├── server/                Express REST API
 │   ├── src/
 │   │   ├── config/        env.js, db.js
 │   │   ├── models/        User, ActivityLog
-│   │   ├── controllers/   auth, user, admin
-│   │   ├── routes/        authRoutes, userRoutes, adminRoutes
+│   │   ├── controllers/   auth, user, admin, dashboard
+│   │   ├── routes/        authRoutes, userRoutes, adminRoutes, dashboardRoutes
 │   │   ├── middleware/    auth (protect/authorize), validate, sanitize, rateLimiters, errorHandler
 │   │   ├── validators/    authValidators.js
 │   │   ├── utils/         ApiError, token, sendEmail
@@ -37,7 +37,7 @@ nepse smart/
 │   │   ├── app.js         Express app (middleware + routes)
 │   │   ├── server.js      starts the API (MongoDB Atlas)
 │   │   └── devMemoryServer.js  starts the API with a local dev database
-│   └── tests/             auth.test.js (node:test + Supertest)
+│   └── tests/             auth.test.js, dashboard.test.js (node:test + Supertest)
 └── docs/                  PHASE1_PLAN.md, API.md
 ```
 
@@ -114,8 +114,8 @@ API endpoints are documented in [docs/API.md](docs/API.md).
 | 1 | Inspection, architecture, planning ([docs/PHASE1_PLAN.md](docs/PHASE1_PLAN.md)) | ✅ Done |
 | 2 | Frontend foundation, design system, navigation, home page | ✅ Done |
 | 3 | Authentication and user roles | ✅ Done |
-| 4 | User dashboard | ⏳ Next |
-| 5 | W3Schools-style learning module | Planned |
+| 4 | User dashboard | ✅ Done |
+| 5 | W3Schools-style learning module | ⏳ Next |
 | 6 | Company explorer and historical datasets | Planned |
 | 7 | Technical analysis | Planned |
 | 8 | Fundamental analysis | Planned |

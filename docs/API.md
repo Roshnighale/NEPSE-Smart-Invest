@@ -34,6 +34,16 @@ Protected routes need the header `Authorization: Bearer <token>` (the token is r
 | PATCH | `/users/me` | User | `fullName?, phone?` | 200 `{ user }` |
 | PATCH | `/users/me/password` | User | `currentPassword, newPassword` | 200 `{ token, user }` (new token) |
 
+## Dashboard (Phase 4)
+
+| Method | Path | Access | Success |
+|---|---|---|---|
+| GET | `/dashboard` | User | 200 `{ dashboard: { account, recentActivity } }` |
+
+- `account`: `fullName, role, memberSince, lastLoginAt, loginCount` (logins + registration), `profileComplete`
+- `recentActivity`: the user's own last 8 activity-log entries (`action, details, createdAt`), newest first. IP addresses are never returned.
+- Learning progress (Phase 5) and portfolio figures (Phase 9–10) will be added to this response.
+
 ## Admin (Phase 3 — expanded in Phase 11)
 
 | Method | Path | Access | Success |

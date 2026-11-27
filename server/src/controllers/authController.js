@@ -18,7 +18,8 @@ async function register(req, res) {
   const { fullName, email, password, phone } = req.body;
 
   // Role is NEVER taken from the request — every new account is a normal user.
-  const user = await User.create({ fullName, email, password, phone });
+  // Registering also logs the user in, so record it as their first login time.
+  const user = await User.create({ fullName, email, password, phone, lastLoginAt: new Date() });
 
   logActivity(req, 'REGISTER', user._id);
   sendAuthResponse(res, 201, user, 'Account created successfully');

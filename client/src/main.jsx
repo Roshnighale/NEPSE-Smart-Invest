@@ -8,6 +8,7 @@ import './styles/layout.css';
 import './styles/components.css';
 import './styles/pages.css';
 import './styles/auth.css';
+import './styles/dashboard.css';
 
 import App from './App.jsx';
 

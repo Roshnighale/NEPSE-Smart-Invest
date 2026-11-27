@@ -9,16 +9,6 @@
  *         (none)  -> public
  */
 export const plannedPages = [
-  // ---- Phase 4: Dashboard ----
-  {
-    path: '/dashboard',
-    access: 'user',
-    title: 'My dashboard',
-    phase: 4,
-    summary: 'Your learning and virtual trading progress in one place.',
-    features: ['Learning progress by category', 'Portfolio value and profit/loss', 'Recent trades and watchlist snapshot'],
-  },
-
   // ---- Phase 5: Learning lessons (catalogue is already browsable) ----
   {
     path: '/glossary',

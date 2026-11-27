@@ -12,6 +12,7 @@ import RegisterPage from '../pages/auth/RegisterPage';
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage';
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage';
 import ProfilePage from '../pages/account/ProfilePage';
+import DashboardPage from '../pages/dashboard/DashboardPage';
 import ComingSoonPage from '../pages/ComingSoonPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import { plannedPages } from './plannedPages';
@@ -46,6 +47,7 @@ export default function AppRoutes() {
 
         {/* ---------- Logged-in users ---------- */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           {plannedPages.filter((p) => p.access === 'user').map(plannedRoute)}
         </Route>

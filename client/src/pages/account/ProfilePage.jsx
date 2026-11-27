@@ -5,10 +5,8 @@ import { Alert } from '../../components/common/Feedback';
 import useAuth from '../../hooks/useAuth';
 import { authApi } from '../../api/authApi';
 import { getErrorMessage, getFieldErrors } from '../../api/axios';
-import { initials } from '../../utils/format';
+import { formatDate, initials } from '../../utils/format';
 import { collectErrors, validateConfirm, validateFullName, validatePassword, validatePhone } from '../../utils/validation';
-
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export default function ProfilePage() {
   const { user } = useAuth();
@@ -33,11 +31,11 @@ export default function ProfilePage() {
             </span>
             <dl className="profile__meta">
               <dt>Member since</dt>
-              <dd>{dateFormat.format(new Date(user.createdAt))}</dd>
+              <dd>{formatDate(user.createdAt)}</dd>
               {user.lastLoginAt && (
                 <>
                   <dt>Last login</dt>
-                  <dd>{dateFormat.format(new Date(user.lastLoginAt))}</dd>
+                  <dd>{formatDate(user.lastLoginAt)}</dd>
                 </>
               )}
             </dl>
