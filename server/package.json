@@ -9,11 +9,15 @@
     "dev:memory": "node --watch src/devMemoryServer.js",
     "create-admin": "node src/scripts/createAdmin.js",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
-    "seed:learning": "node src/seed/seedLearning.js"
+    "seed:learning": "node src/seed/seedLearning.js",
+    "generate:sample": "node src/scripts/generateSampleData.js",
+    "seed:market": "node src/seed/seedMarket.js",
+    "import:prices": "node src/scripts/importPrices.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
+    "csv-parse": "^7.0.3",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",

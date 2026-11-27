@@ -60,3 +60,33 @@ export function daysSince(value, now = Date.now()) {
   if (!value) return 0;
   return Math.max(0, Math.floor((now - new Date(value).getTime()) / 86400000));
 }
+
+/**
+ * Large NPR amounts in Nepali units, e.g. 500000000 -> "NPR 50 crore",
+ * 2500000 -> "NPR 25 lakh". Returns "Not available" for null.
+ */
+export function formatAmount(value) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) return 'Not available';
+  const n = Number(value);
+  const sign = n < 0 ? '−' : '';
+  const abs = Math.abs(n);
+  if (abs >= 1e7) return `${sign}NPR ${formatNumber(abs / 1e7, abs / 1e7 >= 100 ? 0 : 2)} crore`;
+  if (abs >= 1e5) return `${sign}NPR ${formatNumber(abs / 1e5, 2)} lakh`;
+  return `${sign}NPR ${formatNumber(abs)}`;
+}
+
+/** Signed percentage, e.g. 2.5 -> "+2.50%", -1 -> "−1.00%". */
+export function formatPct(value, decimals = 2) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) return '—';
+  const n = Number(value);
+  const sign = n > 0 ? '+' : n < 0 ? '−' : '';
+  return `${sign}${Math.abs(n).toFixed(decimals)}%`;
+}
+
+const shortDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/** Trading dates are stored at 00:00 UTC, so format them in UTC: "26 Nov 2026". */
+export function formatTradeDate(value) {
+  if (!value) return '—';
+  return shortDate.format(new Date(value));
+}

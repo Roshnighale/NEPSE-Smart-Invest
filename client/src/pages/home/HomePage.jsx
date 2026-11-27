@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import SearchBox from '../../components/common/SearchBox';
 import Icon from '../../components/common/Icon';
 import { Disclaimer } from '../../components/common/Feedback';
+import MarketSummary from '../../components/market/MarketSummary';
 import { learningCategories, popularLessons, totalLessons } from '../../data/learningCatalog';
 import { INITIAL_VIRTUAL_CAPITAL, TECHNICAL_INDICATORS, FUNDAMENTAL_RATIOS } from '../../data/siteConfig';
 import { formatNPR } from '../../utils/format';
@@ -94,6 +95,9 @@ export default function HomePage() {
           <div><strong>{formatNPR(INITIAL_VIRTUAL_CAPITAL)}</strong><span>Virtual starting capital</span></div>
         </div>
       </section>
+
+      {/* ---------- Educational market summary (stored dataset) ---------- */}
+      <MarketSummary />
 
       {/* ---------- Learning categories ---------- */}
       <section className="section">

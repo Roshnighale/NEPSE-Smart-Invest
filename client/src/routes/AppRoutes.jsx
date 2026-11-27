@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
 import ProtectedRoute, { GuestOnlyRoute } from './ProtectedRoute';
@@ -5,6 +6,11 @@ import HomePage from '../pages/home/HomePage';
 import LearnCatalogPage from '../pages/learn/LearnCatalogPage';
 import LessonPage from '../pages/learn/LessonPage';
 import GlossaryPage from '../pages/GlossaryPage';
+import CompaniesPage from '../pages/companies/CompaniesPage';
+// Pages with charts are loaded only when opened, so the Chart.js library
+// is not downloaded by visitors who never view a chart (faster first load).
+const CompanyPage = lazy(() => import('../pages/companies/CompanyPage'));
+const ComparePage = lazy(() => import('../pages/companies/ComparePage'));
 import SearchPage from '../pages/SearchPage';
 import AboutPage from '../pages/AboutPage';
 import DisclaimerPage from '../pages/DisclaimerPage';
@@ -34,6 +40,9 @@ export default function AppRoutes() {
         <Route path="/learn/:categorySlug" element={<LearnCatalogPage />} />
         <Route path="/learn/:categorySlug/:lessonSlug" element={<LessonPage />} />
         <Route path="/glossary" element={<GlossaryPage />} />
+        <Route path="/companies" element={<CompaniesPage />} />
+        <Route path="/companies/:symbol" element={<CompanyPage />} />
+        <Route path="/compare" element={<ComparePage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/disclaimer" element={<DisclaimerPage />} />

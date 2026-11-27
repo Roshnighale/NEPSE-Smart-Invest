@@ -13,35 +13,38 @@ BIT Final-Year Project · MERN Stack (MongoDB, Express.js, React.js, Node.js)
 nepse smart/
 ├── client/                React frontend (Vite)
 │   └── src/
-│       ├── api/           axios.js (shared client + token), authApi, dashboardApi, learnApi
+│       ├── api/           axios.js (shared client + token), authApi, dashboardApi, learnApi, marketApi
 │       ├── components/
 │       │   ├── common/    Icon, BrandLogo, SearchBox, Feedback, PageHeader, FormField, StatCard
 │       │   ├── layout/    Navbar, UserMenu, TopicBar, Footer, MainLayout
-│       │   └── learn/     BlockRenderer, LessonSidebar, TableOfContents
+│       │   ├── learn/     BlockRenderer, LessonSidebar, TableOfContents
+│       │   ├── market/    MarketBits (DatasetNotice, PriceChange, SampleBadge), MarketSummary
+│       │   └── charts/    chartSetup, PriceChart (Chart.js)
 │       ├── context/       AuthContext (who is logged in)
 │       ├── hooks/         useAuth
 │       ├── data/          learningCatalog.js, siteConfig.js
-│       ├── pages/         home/, learn/, auth/, account/, dashboard/, Glossary, Search, About, Disclaimer, ComingSoon, NotFound
+│       ├── pages/         home/, learn/, auth/, account/, dashboard/, companies/, Glossary, Search, About, Disclaimer, ComingSoon, NotFound
 │       ├── routes/        AppRoutes, ProtectedRoute (+ GuestOnlyRoute), plannedPages
-│       ├── styles/        variables, base, layout, components, pages, auth, dashboard, learn (.css)
+│       ├── styles/        variables, base, layout, components, pages, auth, dashboard, learn, market (.css)
 │       └── utils/         format.js, validation.js, text.js
 ├── server/                Express REST API
 │   ├── src/
 │   │   ├── config/        env.js, db.js
-│   │   ├── models/        User, ActivityLog, LearningCategory, Lesson, LearningProgress, GlossaryTerm
-│   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search
-│   │   ├── services/      learningService (curriculum, progress summary)
-│   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search
+│   │   ├── models/        User, ActivityLog, LearningCategory, Lesson, LearningProgress, GlossaryTerm,
+│   │   │                  Company, PriceHistory, FinancialReport, Dataset
+│   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search, company, market
+│   │   ├── services/      learningService, marketService, priceImportService (CSV)
+│   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search, company, market
 │   │   ├── middleware/    auth (protect/authorize), validate, sanitize, rateLimiters, errorHandler
 │   │   ├── validators/    authValidators.js
 │   │   ├── utils/         ApiError, token, sendEmail
-│   │   ├── scripts/       createAdmin, ensureAdmin
-│   │   ├── seed/          seedLearning.js + learning/ (categories, lessons, glossary content)
+│   │   ├── scripts/       createAdmin, ensureAdmin, importPrices, generateSampleData
+│   │   ├── seed/          seedLearning.js + learning/ content; seedMarket.js + market/ (companies, sample CSVs, financials)
 │   │   ├── app.js         Express app (middleware + routes)
 │   │   ├── server.js      starts the API (MongoDB Atlas)
 │   │   └── devMemoryServer.js  starts the API with a local dev database
-│   └── tests/             auth, dashboard, learn tests (node:test + Supertest)
-└── docs/                  PHASE1_PLAN.md, API.md
+│   └── tests/             auth, dashboard, learn, market tests (node:test + Supertest)
+└── docs/                  PHASE1_PLAN.md, API.md, DATA_IMPORT.md
 ```
 
 ## Requirements
@@ -74,13 +77,14 @@ Copy-Item .env.example .env
   cd "C:\Users\roshn\OneDrive\Desktop\nepse smart\server"
   npm run dev:memory
   ```
-  Data is saved in `server\.devdb`. The admin from `.env` is created and the lessons/glossary are loaded automatically.
+  Data is saved in `server\.devdb`. The admin from `.env` is created and the lessons, glossary and sample market data are loaded automatically.
 
 - **Option B — MongoDB Atlas** (put your connection string in `MONGO_URI` first):
   ```powershell
   cd "C:\Users\roshn\OneDrive\Desktop\nepse smart\server"
   npm run create-admin
   npm run seed:learning
+  npm run seed:market
   npm run dev
   ```
 
@@ -105,6 +109,9 @@ Open http://localhost:5173.
 | server | `npm run dev:memory` | API with the local development database |
 | server | `npm run create-admin` | Creates/promotes the admin account from `.env` |
 | server | `npm run seed:learning` | Loads/updates lessons and glossary (keeps users' progress) |
+| server | `npm run seed:market` | Loads companies, sample prices and sample financials |
+| server | `npm run import:prices -- --symbol X --file X.csv --source "…"` | Imports real historical prices ([guide](docs/DATA_IMPORT.md)) |
+| server | `npm run generate:sample` | Regenerates the sample price CSV files |
 | server | `npm test` | Runs the automated API tests (own temporary database) |
 | client | `npm run dev` | Frontend development server |
 | client | `npm run build` | Production build into `client/dist` |
@@ -121,8 +128,8 @@ API endpoints are documented in [docs/API.md](docs/API.md).
 | 3 | Authentication and user roles | ✅ Done |
 | 4 | User dashboard | ✅ Done |
 | 5 | W3Schools-style learning module (33 lessons, 116-term glossary, site search) | ✅ Done |
-| 6 | Company explorer and historical datasets | ⏳ Next |
-| 7 | Technical analysis | Planned |
+| 6 | Company explorer and historical datasets | ✅ Done |
+| 7 | Technical analysis | ⏳ Next |
 | 8 | Fundamental analysis | Planned |
 | 9 | Virtual trading engine | Planned |
 | 10 | Portfolio, watchlist, trading journal | Planned |

@@ -1,0 +1,449 @@
+/* =========================================================
+   Market data: company explorer, profile, charts, compare,
+   dataset notices and the home-page market summary
+   ========================================================= */
+
+/* ---------- Price change ---------- */
+.price-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-change--up { color: var(--gain); }
+.price-change--down { color: var(--loss); }
+.price-change--flat { color: var(--grey-500); }
+
+.price-change span[aria-hidden] {
+  font-size: 0.7em;
+}
+
+/* ---------- Dataset notice ---------- */
+.dataset-notice {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  margin-bottom: var(--sp-5);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius);
+  border: 1px solid #bcd3f5;
+  background: var(--blue-50);
+  color: #1c3f78;
+  font-size: var(--fs-sm);
+}
+
+.dataset-notice--sample {
+  border-color: #ecd38a;
+  background: var(--gold-100);
+  color: #5c4306;
+}
+
+.dataset-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.dataset-notice ul {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dataset-notice__source {
+  display: block;
+  font-size: var(--fs-xs);
+  opacity: 0.85;
+}
+
+.dataset-notice--compact {
+  font-size: var(--fs-xs);
+  margin-bottom: var(--sp-4);
+}
+
+/* ---------- Explorer toolbar & table ---------- */
+.explorer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.explorer-tools .search-box {
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+
+.select-field select {
+  min-width: 200px;
+  cursor: pointer;
+}
+
+.table-caption {
+  font-size: var(--fs-sm);
+  margin-bottom: var(--sp-2);
+}
+
+.data-table {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.data-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.data-table th,
+.data-table td {
+  padding: 10px var(--sp-3);
+  text-align: left;
+  border-bottom: 1px solid var(--grey-100);
+  white-space: nowrap;
+}
+
+.data-table thead th {
+  background: var(--grey-50);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--grey-600);
+  position: sticky;
+  top: 0;
+}
+
+.data-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table tbody tr:hover {
+  background: var(--green-50);
+}
+
+.data-table tr.is-clickable {
+  cursor: pointer;
+}
+
+.symbol-link {
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.explorer-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin: var(--sp-5) 0;
+}
+
+.table-more {
+  margin-top: var(--sp-3);
+}
+
+/* ---------- Company profile ---------- */
+.company__headline {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+
+.company__symbol {
+  display: inline-block;
+  margin-right: var(--sp-2);
+  padding: 4px 12px;
+  border-radius: var(--radius);
+  background: var(--navy-800);
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--fs-md);
+}
+
+.company__price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.company__price strong {
+  font-size: var(--fs-2xl);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.company__price small {
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.company__stats {
+  margin-bottom: var(--sp-5);
+}
+
+.company__section {
+  margin-bottom: var(--sp-5);
+}
+
+.chart-help {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.chart-help svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ---------- Charts ---------- */
+.price-chart__toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.price-chart__summary {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--grey-600);
+}
+
+.price-chart__label {
+  margin: var(--sp-2) 0 var(--sp-1);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.price-chart__price {
+  position: relative;
+  height: 320px;
+}
+
+.price-chart__volume {
+  position: relative;
+  height: 90px;
+}
+
+.compare-chart {
+  position: relative;
+  height: 360px;
+}
+
+.is-updating {
+  opacity: 0.55;
+  transition: opacity var(--transition);
+}
+
+/* Segmented range buttons */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segmented button {
+  padding: 6px 12px;
+  border: 0;
+  border-left: 1px solid var(--color-border);
+  background: var(--white);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--grey-600);
+  cursor: pointer;
+}
+
+.segmented button:first-child {
+  border-left: 0;
+}
+
+.segmented button:hover {
+  background: var(--grey-50);
+}
+
+.segmented button.active {
+  background: var(--color-primary);
+  color: var(--white);
+}
+
+/* ---------- Compare ---------- */
+.compare-picker {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+
+.compare-picker__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.compare-picker__add {
+  display: flex;
+  gap: var(--sp-2);
+  flex: 0 1 460px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.chip button {
+  display: inline-flex;
+  border: 0;
+  background: none;
+  padding: 2px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--grey-500);
+}
+
+.chip button:hover {
+  background: var(--red-50);
+  color: var(--red-600);
+}
+
+.chip__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.compare-table thead th small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: normal;
+  max-width: 200px;
+}
+
+.compare-table tbody th {
+  font-weight: 600;
+  color: var(--grey-600);
+  background: var(--grey-50);
+}
+
+/* ---------- Home market summary ---------- */
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+
+.summary-stats > div {
+  padding: var(--sp-4);
+  background: var(--white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.summary-stats strong {
+  display: block;
+  font-size: var(--fs-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-stats span {
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.summary-lists {
+  margin-bottom: var(--sp-5);
+}
+
+.mover-list h3 {
+  font-size: var(--fs-base);
+  margin-bottom: var(--sp-2);
+}
+
+.mover-list ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mover-list a {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--sp-3);
+  align-items: center;
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--grey-100);
+  color: var(--grey-800);
+  font-size: var(--fs-sm);
+}
+
+.mover-list a:hover {
+  text-decoration: none;
+  background: var(--grey-50);
+}
+
+.mover-list__symbol {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.mover-list__price {
+  font-variant-numeric: tabular-nums;
+  color: var(--grey-600);
+}
+
+.mover-list__change {
+  min-width: 80px;
+  text-align: right;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .summary-stats { grid-template-columns: repeat(3, 1fr); }
+  .compare-picker__add { flex: 1 1 100%; }
+}
+
+@media (max-width: 600px) {
+  .summary-stats { grid-template-columns: repeat(2, 1fr); }
+  .price-chart__price { height: 240px; }
+  .compare-chart { height: 280px; }
+  .company__price { align-items: flex-start; }
+  .select-field,
+  .select-field select { width: 100%; }
+}

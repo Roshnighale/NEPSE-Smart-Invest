@@ -6,11 +6,12 @@ import Icon from '../components/common/Icon';
 import { Alert, EmptyState, Loader } from '../components/common/Feedback';
 import { searchApi } from '../api/learnApi';
 import { getErrorMessage } from '../api/axios';
+import { SampleBadge } from '../components/market/MarketBits';
 
 /*
  * /search?q=...
- * Searches learning categories, lesson titles, summaries and key terms,
- * and glossary terms (from the API). Company search is added in Phase 6.
+ * Searches companies (name / symbol), learning categories, lessons
+ * (titles, summaries, key terms) and glossary terms.
  */
 export default function SearchPage() {
   const [params] = useSearchParams();
@@ -35,28 +36,28 @@ export default function SearchPage() {
   }, [query]);
 
   const data = result.data;
-  const total = data ? data.categories.length + data.lessons.length + data.glossary.length : 0;
+  const total = data ? data.companies.length + data.categories.length + data.lessons.length + data.glossary.length : 0;
 
   return (
     <>
       <PageHeader
         title="Search"
         subtitle={
-          result.status === 'ready' ? `${total} result${total === 1 ? '' : 's'} for “${query}”` : 'Search lessons, topics and glossary terms.'
+          result.status === 'ready' ? `${total} result${total === 1 ? '' : 's'} for “${query}”` : 'Search companies, lessons, topics and glossary terms.'
         }
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Search' }]}
       />
       <div className="container page">
         <div className="search-page__box">
           {/* key refreshes the box text when the query changes */}
-          <SearchBox key={query} size="lg" initialValue={query} placeholder="Try: RSI, IPO, dividend, BOID…" />
+          <SearchBox key={query} size="lg" initialValue={query} placeholder="Try: HHL, bank, RSI, IPO, dividend…" />
         </div>
 
         {result.status === 'idle' && (
           <EmptyState
             icon="search"
             title={query ? 'Type at least 2 characters' : 'What would you like to learn?'}
-            text="Search covers all lessons, their key terms and the financial glossary. Company search will be added with the Company Explorer."
+            text="Search covers companies (name or symbol), all lessons and their key terms, and the financial glossary."
           />
         )}
 
@@ -84,6 +85,23 @@ export default function SearchPage() {
         {result.status === 'ready' && total > 0 && (
           <div className="search-results-grid">
             <div>
+              {data.companies.length > 0 && (
+                <section className="search-results">
+                  <h2>Companies ({data.companies.length})</h2>
+                  <ul>
+                    {data.companies.map((c) => (
+                      <li key={c.path}>
+                        <Link to={c.path}>
+                          {c.symbol} — {c.name}
+                        </Link>{' '}
+                        {c.isSample && <SampleBadge />}
+                        <p className="text-muted">{c.sector}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
               {data.categories.length > 0 && (
                 <section className="search-results">
                   <h2>Learning categories</h2>

@@ -77,6 +77,27 @@ Search text is escaped before being used in a database query (no regex injection
 - Lessons whose title matches are listed first, then in curriculum order (maximum 20 lessons, 10 glossary terms).
 - 400 if `q` is shorter than 2 or longer than 50 characters. Company search is added in Phase 6.
 
+## Companies and market data (Phase 6)
+
+All prices come from stored historical datasets. "Latest" means the last day stored in the dataset, never live data. Every response that contains prices also returns `datasets: [{ name, source, isSample, coverageFrom, coverageTo, lastUpdated }]` so the UI can label the data.
+
+| Method | Path | Access | Query | Success |
+|---|---|---|---|---|
+| GET | `/companies` | Public | `q` (name or symbol), `sector` | 200 `{ count, companies: [{ symbol, name, sector, isSample, hasPrices, quote }], datasets }` |
+| GET | `/companies/sectors` | Public | — | 200 `{ sectors: [{ name, count }] }` |
+| GET | `/companies/:symbol` | Public | — | 200 `{ company, quote, stats, financials, datasets }` (`quote`/`stats` are `null` when no prices are imported) |
+| GET | `/companies/:symbol/prices` | Public | `range` = `1M, 3M, 6M, 1Y, 2Y, ALL` | 200 `{ symbol, range, count, prices: [{ date, open, high, low, close, volume }] }` oldest first |
+| GET | `/companies/compare` | Public | `symbols` (2–4, comma-separated), `range` | 200 `{ range, companies: [{ …profile, quote, stats, latestFinancials, series }], datasets }` |
+| GET | `/market/summary` | Public | — | 200 `{ available, date, companiesTraded, advancing, declining, unchanged, totalTurnover, averageChangePct, topGainers, topLosers, mostActive, datasets }` |
+
+- `quote` = `{ date, open, high, low, close, volume, prevClose, change, changePct }`.
+- `stats` = `{ firstDate, lastDate, tradingDays, high52, low52, avgVolume30, change1YPct }`; ranges are measured back from the last stored day.
+- `financials` = per fiscal year: `netProfit, totalEquity, totalAssets, sharesOutstanding, cashDividendPct, bonusSharePct` (`null` = not available). Ratios are calculated in Phase 8, not stored.
+- `/search` also returns `companies` (symbol prefix or name word match).
+- Errors: 400 invalid symbol/range/sector or wrong number of companies to compare; 404 unknown company.
+
+Real prices are imported with `npm run import:prices` — see [DATA_IMPORT.md](DATA_IMPORT.md).
+
 ## Admin (Phase 3 — expanded in Phase 11)
 
 | Method | Path | Access | Success |

@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { Loader } from '../common/Feedback';
 import Navbar from './Navbar';
 import TopicBar from './TopicBar';
 import Footer from './Footer';
@@ -24,7 +25,10 @@ export default function MainLayout() {
       <Navbar />
       <TopicBar />
       <main id="main-content" className="app-main">
-        <Outlet />
+        {/* Shows a loader while a lazily-loaded page (e.g. a chart page) downloads */}
+        <Suspense fallback={<Loader text="Loading page…" />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
     </div>

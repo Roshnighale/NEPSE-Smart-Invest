@@ -1,10 +1,10 @@
 /*
- * Site-wide search across learning categories, lessons and glossary terms.
- * Phase 6 will add companies (name / symbol) to the same endpoint.
+ * Site-wide search across companies, learning categories, lessons and glossary terms.
  */
 const LearningCategory = require('../models/LearningCategory');
 const Lesson = require('../models/Lesson');
 const GlossaryTerm = require('../models/GlossaryTerm');
+const Company = require('../models/Company');
 const ApiError = require('../utils/ApiError');
 const { lessonPath } = require('../services/learningService');
 
@@ -19,7 +19,12 @@ async function search(req, res) {
   // Match at the start of any word, case-insensitive.
   const pattern = new RegExp(`\\b${escapeRegex(q)}`, 'i');
 
-  const [categories, lessons, terms] = await Promise.all([
+  const [companies, categories, lessons, terms] = await Promise.all([
+    Company.find({ isActive: true, $or: [{ symbol: new RegExp(`^${escapeRegex(q)}`, 'i') }, { name: pattern }] })
+      .sort({ symbol: 1 })
+      .limit(10)
+      .select('symbol name sector isSample')
+      .lean(),
     LearningCategory.find({ isPublished: true, $or: [{ title: pattern }, { description: pattern }] })
       .sort({ order: 1 })
       .select('title slug description level')
@@ -41,6 +46,7 @@ async function search(req, res) {
   res.json({
     success: true,
     query: q,
+    companies: companies.map((c) => ({ symbol: c.symbol, name: c.name, sector: c.sector, isSample: c.isSample, path: `/companies/${c.symbol}` })),
     categories: categories.map((c) => ({ title: c.title, description: c.description, level: c.level, path: `/learn/${c.slug}` })),
     lessons: ranked.map((l) => ({ title: l.title, summary: l.summary, categoryTitle: l.category.title, path: lessonPath(l.category.slug, l.slug) })),
     glossary: terms

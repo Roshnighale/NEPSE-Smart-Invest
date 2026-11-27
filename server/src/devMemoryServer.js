@@ -15,6 +15,7 @@ const { assertRequiredEnv } = require('./config/env');
 const { start } = require('./server');
 const ensureAdmin = require('./scripts/ensureAdmin');
 const seedLearning = require('./seed/seedLearning');
+const seedMarket = require('./seed/seedMarket');
 
 (async () => {
   assertRequiredEnv({ requireMongo: false });
@@ -37,6 +38,7 @@ const seedLearning = require('./seed/seedLearning');
 
   // Keep learning content up to date with the seed files (progress is kept).
   await seedLearning();
+  await seedMarket();
 
   const shutdown = async () => {
     await replSet.stop({ doCleanup: false }); // keep data on disk

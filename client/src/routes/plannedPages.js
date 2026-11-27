@@ -9,28 +9,6 @@
  *         (none)  -> public
  */
 export const plannedPages = [
-  // ---- Phase 6: Companies ----
-  {
-    path: '/companies',
-    title: 'NEPSE Company Explorer',
-    phase: 6,
-    summary: 'Browse NEPSE-listed companies from the stored educational dataset.',
-    features: ['Search by name or symbol', 'Filter by sector', 'Company profile with historical price chart'],
-  },
-  {
-    path: '/companies/:symbol',
-    title: 'Company profile',
-    phase: 6,
-    summary: 'Company information, historical prices and available financial data.',
-    features: ['Interactive price chart', 'OHLCV history table', 'Dataset source and date'],
-  },
-  {
-    path: '/compare',
-    title: 'Compare companies',
-    phase: 6,
-    summary: 'Compare 2–4 companies side by side.',
-    features: ['Comparison table', 'Normalised price chart'],
-  },
   {
     path: '/announcements',
     title: 'Announcements',
