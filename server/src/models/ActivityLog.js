@@ -12,6 +12,7 @@ const ACTIONS = [
   'PASSWORD_RESET',
   'PASSWORD_CHANGE',
   'PROFILE_UPDATE',
+  'LESSON_COMPLETE',
 ];
 
 const activityLogSchema = new mongoose.Schema(

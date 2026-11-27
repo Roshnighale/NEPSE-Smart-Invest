@@ -6,16 +6,16 @@ import { getErrorMessage } from '../../api/axios';
 import StatCard from '../../components/common/StatCard';
 import Icon from '../../components/common/Icon';
 import { Alert, Disclaimer, EmptyState, Loader } from '../../components/common/Feedback';
-import { learningCategories, totalLessons, allLessons } from '../../data/learningCatalog';
+import { allLessons } from '../../data/learningCatalog';
 import { INITIAL_VIRTUAL_CAPITAL } from '../../data/siteConfig';
 import { daysSince, formatDate, formatNPR, formatRelativeTime } from '../../utils/format';
 
 /*
- * Personal dashboard (Phase 4).
- * Shows only REAL data that exists today: account details and recent activity.
- * Learning progress (Phase 5) and portfolio figures (Phase 9–10) will be
- * added to this page when those modules are built — until then they are
- * listed under "Coming to your dashboard" instead of showing fake numbers.
+ * Personal dashboard.
+ * Shows only REAL data: account details, recent activity and learning
+ * progress (Phase 5). Portfolio figures (Phase 9–10) will be added when those
+ * modules are built — until then they are listed under "Coming to your
+ * dashboard" instead of showing fake numbers.
  */
 
 const activityLabels = {
@@ -26,10 +26,10 @@ const activityLabels = {
   PASSWORD_RESET: { text: 'Reset your password', icon: 'shield' },
   PASSWORD_CHANGE: { text: 'Changed your password', icon: 'shield' },
   PROFILE_UPDATE: { text: 'Updated your profile', icon: 'journal' },
+  LESSON_COMPLETE: { text: 'Completed a lesson', icon: 'book' },
 };
 
 const upcoming = [
-  { icon: 'book', title: 'Learning progress', text: 'Lessons completed, progress by category and your next lesson.', phase: 5 },
   { icon: 'wallet', title: 'Virtual portfolio', text: `Cash balance from ${formatNPR(INITIAL_VIRTUAL_CAPITAL)}, holdings and profit/loss.`, phase: 9 },
   { icon: 'eye', title: 'Watchlist & journal', text: 'Saved companies and your latest trading-journal notes.', phase: 10 },
 ];
@@ -77,7 +77,9 @@ export default function DashboardPage() {
   }
 
   const firstName = user.fullName.split(' ')[0];
-  const firstLesson = allLessons[0];
+  const learning = data?.learning;
+  const started = learning?.completedCount > 0;
+  const continuePath = learning?.nextLesson?.path || allLessons[0].path;
 
   return (
     <>
@@ -93,8 +95,8 @@ export default function DashboardPage() {
             </p>
           </div>
           <div className="button-row">
-            <Link to={firstLesson.path} className="btn btn--white btn--lg">
-              <Icon name="book" size={18} /> Start learning
+            <Link to={continuePath} className="btn btn--white btn--lg">
+              <Icon name="book" size={18} /> {started ? 'Continue learning' : 'Start learning'}
             </Link>
             <Link to="/learn" className="btn btn--ghost-light btn--lg">
               Browse all topics
@@ -121,7 +123,13 @@ export default function DashboardPage() {
             <section className="grid grid--4 dash__stats" aria-label="Account summary">
               <StatCard icon="clock" label="Member for" value={`${daysSince(data.account.memberSince)} days`} note={`Since ${formatDate(data.account.memberSince)}`} />
               <StatCard icon="check" label="Total sign-ins" value={data.account.loginCount} note={data.account.lastLoginAt ? `Last: ${formatRelativeTime(data.account.lastLoginAt)}` : 'Welcome!'} tone="blue" />
-              <StatCard icon="book" label="Lessons available" value={totalLessons} note={`In ${learningCategories.length} learning categories`} tone="gold" />
+              <StatCard
+                icon="book"
+                label="Learning progress"
+                value={`${learning.completedCount} / ${learning.totalLessons}`}
+                note={`${learning.percent}% of available lessons completed`}
+                tone="gold"
+              />
               <StatCard
                 icon="user"
                 label="Account type"
@@ -133,8 +141,8 @@ export default function DashboardPage() {
 
             <div className="dash__columns">
               <div className="dash__main">
-                <GettingStarted profileComplete={data.account.profileComplete} />
-                <LearningPath />
+                <GettingStarted profileComplete={data.account.profileComplete} learning={learning} />
+                <LearningProgress learning={learning} />
               </div>
 
               <aside className="dash__side">
@@ -159,7 +167,7 @@ export default function DashboardPage() {
             <section className="dash__upcoming">
               <h2>Coming to your dashboard</h2>
               <p className="text-muted">These sections appear automatically as each module is completed.</p>
-              <div className="grid grid--3">
+              <div className="grid grid--2">
                 {upcoming.map((item) => (
                   <div key={item.title} className="card upcoming-card">
                     <div className="upcoming-card__top">
@@ -184,11 +192,16 @@ export default function DashboardPage() {
 }
 
 /* Checklist based only on things we can really check today. */
-function GettingStarted({ profileComplete }) {
+function GettingStarted({ profileComplete, learning }) {
   const steps = [
     { label: 'Create your free account', done: true },
     { label: 'Complete your profile (add a mobile number)', done: profileComplete, to: '/profile', action: 'Complete profile' },
-    { label: 'Complete your first lesson', done: false, locked: 'Phase 5' },
+    {
+      label: 'Complete your first lesson',
+      done: learning.completedCount > 0,
+      to: learning.nextLesson?.path || '/learn',
+      action: 'Start lesson',
+    },
     { label: 'Place your first virtual trade', done: false, locked: 'Phase 9' },
   ];
   const doneCount = steps.filter((s) => s.done).length;
@@ -223,29 +236,65 @@ function GettingStarted({ profileComplete }) {
   );
 }
 
-function LearningPath() {
+/* Real learning progress from the API: overall, per category, next and recent lessons. */
+function LearningProgress({ learning }) {
   return (
     <section className="card">
       <div className="card__header">
-        <h2 className="card__title">Your learning path</h2>
-        <Link to="/learn">View all</Link>
+        <h2 className="card__title">Learning progress</h2>
+        <Link to="/learn">All topics</Link>
       </div>
-      <ol className="path-list">
-        {learningCategories.map((category, i) => (
-          <li key={category.slug}>
-            <Link to={`/learn/${category.slug}`} style={{ '--cat-color': category.color }}>
-              <span className="path-list__num">{i + 1}</span>
-              <span className="path-list__text">
-                <strong>{category.title}</strong>
-                <small>
-                  {category.level} · {category.lessons.length} lessons
-                </small>
-              </span>
-              <Icon name="chevronRight" size={16} />
-            </Link>
-          </li>
-        ))}
-      </ol>
+
+      {learning.nextLesson ? (
+        <Link to={learning.nextLesson.path} className="next-lesson">
+          <span className="icon-circle">
+            <Icon name="book" size={20} />
+          </span>
+          <span>
+            <small>
+              {learning.completedCount > 0 ? 'Up next' : 'Start here'} · {learning.nextLesson.categoryTitle}
+            </small>
+            <strong>{learning.nextLesson.title}</strong>
+          </span>
+          <Icon name="arrowRight" size={18} />
+        </Link>
+      ) : (
+        learning.totalLessons > 0 && (
+          <p className="next-lesson next-lesson--done">You have completed every available lesson. New lessons are being added.</p>
+        )
+      )}
+
+      <ul className="category-progress">
+        {learning.byCategory.map((c) => {
+          const pct = c.total ? Math.round((c.completed / c.total) * 100) : 0;
+          return (
+            <li key={c.slug}>
+              <Link to={`/learn/${c.slug}`}>
+                <span className="category-progress__title">{c.title}</span>
+                <span className="category-progress__count">{c.total ? `${c.completed}/${c.total}` : 'Coming soon'}</span>
+              </Link>
+              <div className="progress progress--thin" aria-hidden="true">
+                <span style={{ width: `${pct}%`, background: c.color }} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {learning.recentlyCompleted.length > 0 && (
+        <>
+          <h3 className="dash__subheading">Recently completed</h3>
+          <ul className="recent-lessons">
+            {learning.recentlyCompleted.map((l) => (
+              <li key={l.path}>
+                <Icon name="check" size={14} strokeWidth={3} />
+                <Link to={l.path}>{l.title}</Link>
+                <time dateTime={l.completedAt}>{formatRelativeTime(l.completedAt)}</time>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }

@@ -345,3 +345,105 @@
   .checklist li .badge,
   .checklist li .btn { margin-left: 34px; }
 }
+
+/* ---------- Learning progress card ---------- */
+.next-lesson {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-4);
+  background: var(--green-50);
+  border: 1px solid var(--green-100);
+  border-radius: var(--radius);
+  color: var(--grey-800);
+}
+
+.next-lesson:hover {
+  border-color: var(--color-primary);
+  text-decoration: none;
+}
+
+.next-lesson .icon-circle {
+  margin: 0;
+  background: var(--white);
+}
+
+.next-lesson small {
+  display: block;
+  color: var(--green-700);
+  font-weight: 600;
+  font-size: var(--fs-xs);
+}
+
+.next-lesson--done {
+  display: block;
+  font-weight: 600;
+}
+
+.category-progress {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.category-progress li {
+  padding: var(--sp-2) 0;
+}
+
+.category-progress a {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: 6px;
+  color: var(--grey-800);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.category-progress__count {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.progress--thin {
+  height: 6px;
+  margin: 0;
+}
+
+.dash__subheading {
+  margin: var(--sp-4) 0 var(--sp-2);
+  font-size: var(--fs-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.recent-lessons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-sm);
+}
+
+.recent-lessons li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 4px 0;
+}
+
+.recent-lessons svg {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.recent-lessons a {
+  flex: 1;
+}
+
+.recent-lessons time {
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}

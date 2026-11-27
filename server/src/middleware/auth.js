@@ -32,6 +32,24 @@ async function protect(req, res, next) {
   next();
 }
 
+/**
+ * For public pages that show extra information to logged-in users
+ * (e.g. lesson completed ticks). Never blocks the request: an invalid or
+ * missing token simply means "guest".
+ */
+async function optionalAuth(req, res, next) {
+  const header = req.headers.authorization || '';
+  if (!header.startsWith('Bearer ')) return next();
+  try {
+    const payload = verifyToken(header.slice(7).trim());
+    const user = await User.findById(payload.sub).select('+passwordChangedAt');
+    if (user && user.isActive && !user.changedPasswordAfter(payload.iat)) req.user = user;
+  } catch {
+    // ignore — treat as guest
+  }
+  next();
+}
+
 /** Allow only the listed roles. Must be used after protect. */
 function authorize(...roles) {
   return (req, res, next) => {
@@ -42,4 +60,4 @@ function authorize(...roles) {
   };
 }
 
-module.exports = { protect, authorize };
+module.exports = { protect, optionalAuth, authorize };

@@ -9,6 +9,7 @@ import './styles/components.css';
 import './styles/pages.css';
 import './styles/auth.css';
 import './styles/dashboard.css';
+import './styles/learn.css';
 
 import App from './App.jsx';
 

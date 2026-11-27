@@ -3,7 +3,8 @@ import MainLayout from '../components/layout/MainLayout';
 import ProtectedRoute, { GuestOnlyRoute } from './ProtectedRoute';
 import HomePage from '../pages/home/HomePage';
 import LearnCatalogPage from '../pages/learn/LearnCatalogPage';
-import LessonPlaceholderPage from '../pages/learn/LessonPlaceholderPage';
+import LessonPage from '../pages/learn/LessonPage';
+import GlossaryPage from '../pages/GlossaryPage';
 import SearchPage from '../pages/SearchPage';
 import AboutPage from '../pages/AboutPage';
 import DisclaimerPage from '../pages/DisclaimerPage';
@@ -31,7 +32,8 @@ export default function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/learn" element={<LearnCatalogPage />} />
         <Route path="/learn/:categorySlug" element={<LearnCatalogPage />} />
-        <Route path="/learn/:categorySlug/:lessonSlug" element={<LessonPlaceholderPage />} />
+        <Route path="/learn/:categorySlug/:lessonSlug" element={<LessonPage />} />
+        <Route path="/glossary" element={<GlossaryPage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/disclaimer" element={<DisclaimerPage />} />

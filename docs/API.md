@@ -41,8 +41,31 @@ Protected routes need the header `Authorization: Bearer <token>` (the token is r
 | GET | `/dashboard` | User | 200 `{ dashboard: { account, recentActivity } }` |
 
 - `account`: `fullName, role, memberSince, lastLoginAt, loginCount` (logins + registration), `profileComplete`
+- `learning`: the same summary as `GET /learn/progress`
 - `recentActivity`: the user's own last 8 activity-log entries (`action, details, createdAt`), newest first. IP addresses are never returned.
-- Learning progress (Phase 5) and portfolio figures (Phase 9–10) will be added to this response.
+- Portfolio figures (Phase 9–10) will be added to this response.
+
+## Learning module (Phase 5)
+
+| Method | Path | Access | Success |
+|---|---|---|---|
+| GET | `/learn/categories` | Public (extra data if logged in) | 200 `{ totalLessons, categories: [{ title, slug, level, color, lessons: [{ id, title, slug, path, estimatedMinutes, completed? }], completedCount? }] }` |
+| GET | `/learn/lessons/:categorySlug/:lessonSlug` | Public (extra data if logged in) | 200 `{ lesson, category, prev, next, totalLessons, isCompleted }` |
+| GET | `/learn/progress` | User | 200 `{ progress: { totalLessons, completedCount, percent, byCategory, nextLesson, recentlyCompleted } }` |
+| POST | `/learn/progress/:lessonId` | User | 200 mark lesson completed (no duplicates), returns updated progress |
+| DELETE | `/learn/progress/:lessonId` | User | 200 mark lesson not completed, returns updated progress |
+
+- `isCompleted` is `null` for guests, `true/false` for logged-in users.
+- `prev` / `next` follow the whole curriculum in order (they cross into the next category).
+- Lesson content is an array of **blocks** (`heading, paragraph, list, steps, table, example, tip, warning, formula`). It is rendered by React as text — never as raw HTML — so stored content cannot inject scripts.
+
+## Glossary (Phase 5)
+
+| Method | Path | Access | Query | Success |
+|---|---|---|---|---|
+| GET | `/glossary` | Public | `q` (search text, max 50 chars), `letter` (A–Z) | 200 `{ count, lettersWithTerms, terms: [{ term, definition, example, relatedLesson }] }` |
+
+Search text is escaped before being used in a database query (no regex injection).
 
 ## Admin (Phase 3 — expanded in Phase 11)
 
@@ -84,4 +107,4 @@ Protected routes need the header `Authorization: Bearer <token>` (the token is r
 - **Helmet** security headers, **CORS** restricted to `CLIENT_URL`, 100 KB JSON body limit.
 - Password-reset tokens: 32 random bytes, stored as SHA-256 hash, 15-minute expiry, single use.
 - Same error message for wrong email or wrong password (no account enumeration).
-- Activity log for register, login, failed login, password reset/change and profile updates (auto-deleted after 180 days).
+- Activity log for register, login, failed login, password reset/change, profile updates and completed lessons (auto-deleted after 180 days).

@@ -14,6 +14,7 @@ const { MongoMemoryReplSet } = require('mongodb-memory-server');
 const { assertRequiredEnv } = require('./config/env');
 const { start } = require('./server');
 const ensureAdmin = require('./scripts/ensureAdmin');
+const seedLearning = require('./seed/seedLearning');
 
 (async () => {
   assertRequiredEnv({ requireMongo: false });
@@ -33,6 +34,9 @@ const ensureAdmin = require('./scripts/ensureAdmin');
 
   const admin = await ensureAdmin();
   if (admin.created) console.log(`[dev] Admin account created: ${admin.email}`);
+
+  // Keep learning content up to date with the seed files (progress is kept).
+  await seedLearning();
 
   const shutdown = async () => {
     await replSet.stop({ doCleanup: false }); // keep data on disk

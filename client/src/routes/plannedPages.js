@@ -9,15 +9,6 @@
  *         (none)  -> public
  */
 export const plannedPages = [
-  // ---- Phase 5: Learning lessons (catalogue is already browsable) ----
-  {
-    path: '/glossary',
-    title: 'Financial glossary',
-    phase: 5,
-    summary: 'A searchable A–Z glossary of NEPSE and investment terms.',
-    features: ['Search by term', 'Simple definitions with Nepal examples', 'Links to related lessons'],
-  },
-
   // ---- Phase 6: Companies ----
   {
     path: '/companies',
