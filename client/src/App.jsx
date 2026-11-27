@@ -1,14 +1,18 @@
 import { BrowserRouter } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import AppRoutes from './routes/AppRoutes';
 
 /*
- * Root component. BrowserRouter enables page navigation without reloads.
- * (Phase 3 will wrap this in <AuthProvider> for login state.)
+ * Root component.
+ *  - BrowserRouter: page navigation without full reloads
+ *  - AuthProvider: shares the logged-in user with every page
  */
 export default function App() {
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
     </BrowserRouter>
   );
 }

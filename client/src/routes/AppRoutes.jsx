@@ -1,11 +1,17 @@
 import { Route, Routes } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
+import ProtectedRoute, { GuestOnlyRoute } from './ProtectedRoute';
 import HomePage from '../pages/home/HomePage';
 import LearnCatalogPage from '../pages/learn/LearnCatalogPage';
 import LessonPlaceholderPage from '../pages/learn/LessonPlaceholderPage';
 import SearchPage from '../pages/SearchPage';
 import AboutPage from '../pages/AboutPage';
 import DisclaimerPage from '../pages/DisclaimerPage';
+import LoginPage from '../pages/auth/LoginPage';
+import RegisterPage from '../pages/auth/RegisterPage';
+import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage';
+import ResetPasswordPage from '../pages/auth/ResetPasswordPage';
+import ProfilePage from '../pages/account/ProfilePage';
 import ComingSoonPage from '../pages/ComingSoonPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import { plannedPages } from './plannedPages';
@@ -14,11 +20,13 @@ import { plannedPages } from './plannedPages';
  * All website routes live here.
  * Every route is wrapped in MainLayout (navbar + footer).
  */
+const plannedRoute = (page) => <Route key={page.path} path={page.path} element={<ComingSoonPage {...page} />} />;
+
 export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        {/* Built in Phase 2 */}
+        {/* ---------- Public pages ---------- */}
         <Route path="/" element={<HomePage />} />
         <Route path="/learn" element={<LearnCatalogPage />} />
         <Route path="/learn/:categorySlug" element={<LearnCatalogPage />} />
@@ -26,11 +34,26 @@ export default function AppRoutes() {
         <Route path="/search" element={<SearchPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/disclaimer" element={<DisclaimerPage />} />
+        <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+        {plannedPages.filter((p) => !p.access).map(plannedRoute)}
 
-        {/* Planned pages — honest "under development" screens */}
-        {plannedPages.map((page) => (
-          <Route key={page.path} path={page.path} element={<ComingSoonPage {...page} />} />
-        ))}
+        {/* ---------- Only for visitors who are NOT logged in ---------- */}
+        <Route element={<GuestOnlyRoute />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        </Route>
+
+        {/* ---------- Logged-in users ---------- */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/profile" element={<ProfilePage />} />
+          {plannedPages.filter((p) => p.access === 'user').map(plannedRoute)}
+        </Route>
+
+        {/* ---------- Administrators only ---------- */}
+        <Route element={<ProtectedRoute roles={['admin']} />}>
+          {plannedPages.filter((p) => p.access === 'admin').map(plannedRoute)}
+        </Route>
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

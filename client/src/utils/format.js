@@ -22,3 +22,13 @@ export function formatNumber(value, decimals = 0) {
     maximumFractionDigits: decimals,
   });
 }
+
+/** "Ram Bahadur Thapa" -> "RB" (used for avatar circles). */
+export function initials(name = '') {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
+}

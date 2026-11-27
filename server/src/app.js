@@ -1,0 +1,51 @@
+/*
+ * Express application: security middleware, routes and error handling.
+ * Kept separate from server.js so tests can use the app without starting a server.
+ */
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const morgan = require('morgan');
+const mongoose = require('mongoose');
+
+const { env } = require('./config/env');
+const { sanitizeRequest } = require('./middleware/sanitize');
+const { apiLimiter } = require('./middleware/rateLimiters');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
+
+const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+
+const app = express();
+
+// Render/Vercel put the app behind a proxy; this makes req.ip the real visitor IP.
+app.set('trust proxy', 1);
+
+// ---- Security & parsing ----
+app.use(helmet()); // secure HTTP headers
+app.use(cors({ origin: env.clientUrl })); // only our frontend may call the API from a browser
+app.use(express.json({ limit: '100kb' })); // parse JSON bodies (with a size limit)
+app.use(sanitizeRequest); // block NoSQL-injection keys like $ne
+if (!env.isTest) app.use(morgan(env.isProduction ? 'combined' : 'dev')); // request logging
+
+// ---- Routes ----
+app.get('/api/health', (req, res) => {
+  res.json({
+    success: true,
+    status: 'ok',
+    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    time: new Date().toISOString(),
+  });
+});
+
+app.use('/api', apiLimiter);
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
+
+// ---- Errors (must be last) ----
+app.use(notFound);
+app.use(errorHandler);
+
+module.exports = app;

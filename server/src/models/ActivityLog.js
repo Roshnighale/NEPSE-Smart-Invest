@@ -1,0 +1,42 @@
+/*
+ * Activity log — records important actions so administrators can
+ * "monitor system activities" (proposal requirement).
+ */
+const mongoose = require('mongoose');
+
+const ACTIONS = [
+  'REGISTER',
+  'LOGIN',
+  'LOGIN_FAILED',
+  'PASSWORD_RESET_REQUEST',
+  'PASSWORD_RESET',
+  'PASSWORD_CHANGE',
+  'PROFILE_UPDATE',
+];
+
+const activityLogSchema = new mongoose.Schema(
+  {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
+    action: { type: String, enum: ACTIONS, required: true, index: true },
+    details: { type: String, maxlength: 300, default: '' },
+    ip: { type: String, default: '' },
+  },
+  { timestamps: { createdAt: true, updatedAt: false } },
+);
+
+// Automatically delete log entries older than 180 days.
+activityLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 180 * 24 * 60 * 60 });
+
+const ActivityLog = mongoose.model('ActivityLog', activityLogSchema);
+
+/**
+ * Save a log entry without slowing down or breaking the request.
+ * logActivity(req, 'LOGIN', userId, 'optional details')
+ */
+function logActivity(req, action, userId, details = '') {
+  ActivityLog.create({ user: userId, action, details, ip: req.ip }).catch((err) =>
+    console.error('[activity-log] could not save:', err.message),
+  );
+}
+
+module.exports = { ActivityLog, logActivity, ACTIONS };

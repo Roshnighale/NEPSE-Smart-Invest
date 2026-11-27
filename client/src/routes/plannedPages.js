@@ -3,41 +3,16 @@
  * Each one shows an honest "Planned for Phase N" page instead of fake features.
  * When a phase is finished, its entries are removed from this list and real
  * pages are added in AppRoutes.jsx.
+ *
+ * access: 'user'  -> must be logged in
+ *         'admin' -> must be an administrator
+ *         (none)  -> public
  */
 export const plannedPages = [
-  // ---- Phase 3: Authentication ----
-  {
-    path: '/login',
-    title: 'Log in',
-    phase: 3,
-    summary: 'Secure login for registered users and administrators.',
-    features: ['Email and password login', 'JWT-based session', 'Role-based redirect (user / admin)'],
-  },
-  {
-    path: '/register',
-    title: 'Create a free account',
-    phase: 3,
-    summary: 'Register to track learning progress and practise virtual trading.',
-    features: ['Validated registration form', 'Passwords hashed with bcrypt', 'Virtual portfolio with NPR 1,00,000 created on sign-up'],
-  },
-  {
-    path: '/forgot-password',
-    title: 'Forgot password',
-    phase: 3,
-    summary: 'Request a secure password-reset link by email.',
-    features: ['One-time reset token', '15-minute expiry'],
-  },
-  {
-    path: '/profile',
-    title: 'My profile',
-    phase: 3,
-    summary: 'View and update your personal details and change your password.',
-    features: ['Edit name and phone', 'Change password'],
-  },
-
   // ---- Phase 4: Dashboard ----
   {
     path: '/dashboard',
+    access: 'user',
     title: 'My dashboard',
     phase: 4,
     summary: 'Your learning and virtual trading progress in one place.',
@@ -102,6 +77,7 @@ export const plannedPages = [
   // ---- Phase 9 & 10: Trading ----
   {
     path: '/trade',
+    access: 'user',
     title: 'Virtual trading',
     phase: 9,
     summary: 'Buy and sell NEPSE shares with simulated money — no real money involved.',
@@ -109,6 +85,7 @@ export const plannedPages = [
   },
   {
     path: '/portfolio',
+    access: 'user',
     title: 'My virtual portfolio',
     phase: 10,
     summary: 'Track holdings, profit/loss and asset allocation.',
@@ -116,6 +93,7 @@ export const plannedPages = [
   },
   {
     path: '/transactions',
+    access: 'user',
     title: 'Transaction history',
     phase: 10,
     summary: 'Every virtual buy and sell you have made.',
@@ -123,6 +101,7 @@ export const plannedPages = [
   },
   {
     path: '/watchlist',
+    access: 'user',
     title: 'My watchlist',
     phase: 10,
     summary: 'Keep an eye on companies you are interested in.',
@@ -130,6 +109,7 @@ export const plannedPages = [
   },
   {
     path: '/journal',
+    access: 'user',
     title: 'Trading journal',
     phase: 10,
     summary: 'Write down why you traded and what you learned.',
@@ -146,6 +126,7 @@ export const plannedPages = [
   },
   {
     path: '/admin',
+    access: 'admin',
     title: 'Admin panel',
     phase: 11,
     summary: 'Administrator tools for managing the platform.',

@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import BrandLogo from '../common/BrandLogo';
 import SearchBox from '../common/SearchBox';
 import Icon from '../common/Icon';
+import UserMenu from './UserMenu';
 
 const analysisLinks = [
   { to: '/analysis/technical', label: 'Technical Analysis', hint: 'MA, EMA, RSI, MACD, Bollinger Bands' },
@@ -120,14 +121,7 @@ export default function Navbar() {
             <SearchBox placeholder="Search lessons & topics…" onSearch={closeMenus} />
           </div>
 
-          <div className="nav-actions">
-            <Link to="/login" className="btn btn--outline btn--sm">
-              Log in
-            </Link>
-            <Link to="/register" className="btn btn--primary btn--sm">
-              Sign up free
-            </Link>
-          </div>
+          <UserMenu onNavigate={closeMenus} />
         </div>
       </div>
     </header>

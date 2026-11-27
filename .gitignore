@@ -27,3 +27,6 @@ desktop.ini
 
 # Test coverage
 coverage/
+
+# Local development database (npm run dev:memory)
+.devdb/
