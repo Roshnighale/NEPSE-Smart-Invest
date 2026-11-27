@@ -13,11 +13,13 @@ const GlossaryTerm = require('../models/GlossaryTerm');
 const categories = require('./learning/categories');
 const glossary = require('./learning/glossary');
 
-// Lesson files by category slug. Categories without a file have no lessons yet.
+// Lesson files by category slug.
 const lessonFiles = {
   'stock-market-basics': require('./learning/lessons/stockMarketBasics'),
   'investment-fundamentals': require('./learning/lessons/investmentFundamentals'),
   'technical-analysis': require('./learning/lessons/technicalAnalysis'),
+  'fundamental-analysis': require('./learning/lessons/fundamentalAnalysis'),
+  'risk-management': require('./learning/lessons/riskManagement'),
 };
 
 async function seedLearning({ log = console.log } = {}) {

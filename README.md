@@ -29,9 +29,9 @@ nepse smart/
 │   ├── src/
 │   │   ├── config/        env.js, db.js
 │   │   ├── models/        User, ActivityLog, LearningCategory, Lesson, LearningProgress, GlossaryTerm
-│   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary
+│   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search
 │   │   ├── services/      learningService (curriculum, progress summary)
-│   │   ├── routes/        auth, user, admin, dashboard, learn, glossary
+│   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search
 │   │   ├── middleware/    auth (protect/authorize), validate, sanitize, rateLimiters, errorHandler
 │   │   ├── validators/    authValidators.js
 │   │   ├── utils/         ApiError, token, sendEmail
@@ -120,8 +120,8 @@ API endpoints are documented in [docs/API.md](docs/API.md).
 | 2 | Frontend foundation, design system, navigation, home page | ✅ Done |
 | 3 | Authentication and user roles | ✅ Done |
 | 4 | User dashboard | ✅ Done |
-| 5 | W3Schools-style learning module | 🔶 In progress — system, glossary (83 terms) and 22 of 33 lessons done (Basics, Investment Fundamentals, Technical Analysis); Fundamental Analysis and Risk Management next |
-| 6 | Company explorer and historical datasets | Planned |
+| 5 | W3Schools-style learning module (33 lessons, 116-term glossary, site search) | ✅ Done |
+| 6 | Company explorer and historical datasets | ⏳ Next |
 | 7 | Technical analysis | Planned |
 | 8 | Fundamental analysis | Planned |
 | 9 | Virtual trading engine | Planned |

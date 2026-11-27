@@ -11,6 +11,10 @@ export const learnApi = {
   unmarkComplete: (lessonId) => api.delete(`/learn/progress/${lessonId}`).then((r) => r.data),
 };
 
+export const searchApi = {
+  search: (q) => api.get('/search', { params: { q } }).then((r) => r.data),
+};
+
 export const glossaryApi = {
   list: (params = {}) => api.get('/glossary', { params }).then((r) => r.data),
 };

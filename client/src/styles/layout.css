@@ -245,8 +245,10 @@
 .grid--5 { grid-template-columns: repeat(5, 1fr); }
 
 /* ---------- Simple page wrapper ---------- */
+/* Only top/bottom padding, so it never removes the side padding of .container */
 .page {
-  padding: var(--sp-7) 0 var(--sp-8);
+  padding-top: var(--sp-7);
+  padding-bottom: var(--sp-8);
 }
 
 .page-header {

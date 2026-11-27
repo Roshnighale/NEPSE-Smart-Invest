@@ -118,7 +118,7 @@ export default function Navbar() {
           </nav>
 
           <div className="nav-search">
-            <SearchBox placeholder="Search lessons & topics…" onSearch={closeMenus} />
+            <SearchBox placeholder="Search lessons & terms…" onSearch={closeMenus} />
           </div>
 
           <UserMenu onNavigate={closeMenus} />

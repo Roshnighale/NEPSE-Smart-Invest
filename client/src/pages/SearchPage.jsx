@@ -1,53 +1,78 @@
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import PageHeader from '../components/common/PageHeader';
 import SearchBox from '../components/common/SearchBox';
-import { Alert, EmptyState } from '../components/common/Feedback';
-import { allLessons, learningCategories } from '../data/learningCatalog';
+import Icon from '../components/common/Icon';
+import { Alert, EmptyState, Loader } from '../components/common/Feedback';
+import { searchApi } from '../api/learnApi';
+import { getErrorMessage } from '../api/axios';
 
 /*
  * /search?q=...
- * Phase 2: searches learning categories and lesson titles (stored in the app).
- * Phase 6: company search (name / symbol) will be added from the API.
+ * Searches learning categories, lesson titles, summaries and key terms,
+ * and glossary terms (from the API). Company search is added in Phase 6.
  */
 export default function SearchPage() {
   const [params] = useSearchParams();
   const query = (params.get('q') || '').trim();
-  const q = query.toLowerCase();
+  const [result, setResult] = useState({ query: '', status: 'idle', data: null, error: '' });
 
-  const categoryResults = q
-    ? learningCategories.filter((c) => c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q))
-    : [];
-  const lessonResults = q
-    ? allLessons.filter((l) => l.title.toLowerCase().includes(q) || l.categoryTitle.toLowerCase().includes(q))
-    : [];
-  const total = categoryResults.length + lessonResults.length;
+  // Reset during render when the query changes (avoids an extra effect).
+  if (result.query !== query) {
+    setResult({ query, status: query.length >= 2 ? 'loading' : 'idle', data: null, error: '' });
+  }
+
+  useEffect(() => {
+    if (query.length < 2) return undefined;
+    let cancelled = false;
+    searchApi
+      .search(query)
+      .then((data) => !cancelled && setResult({ query, status: 'ready', data, error: '' }))
+      .catch((err) => !cancelled && setResult({ query, status: 'error', data: null, error: getErrorMessage(err) }));
+    return () => {
+      cancelled = true;
+    };
+  }, [query]);
+
+  const data = result.data;
+  const total = data ? data.categories.length + data.lessons.length + data.glossary.length : 0;
 
   return (
     <>
       <PageHeader
         title="Search"
-        subtitle={query ? `${total} result${total === 1 ? '' : 's'} for "${query}"` : 'Search learning topics and lessons.'}
+        subtitle={
+          result.status === 'ready' ? `${total} result${total === 1 ? '' : 's'} for “${query}”` : 'Search lessons, topics and glossary terms.'
+        }
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Search' }]}
       />
       <div className="container page">
         <div className="search-page__box">
-          {/* key forces the box to refresh its text when the query changes */}
-          <SearchBox key={query} size="lg" initialValue={query} placeholder="Try: RSI, IPO, dividend…" />
+          {/* key refreshes the box text when the query changes */}
+          <SearchBox key={query} size="lg" initialValue={query} placeholder="Try: RSI, IPO, dividend, BOID…" />
         </div>
 
-        <Alert type="info">
-          <p>Company search by name and symbol will be added with the Company Explorer (Phase 6).</p>
-        </Alert>
-
-        {!query && (
-          <EmptyState icon="search" title="Start typing to search" text="Search covers all learning categories and lesson titles." />
-        )}
-
-        {query && total === 0 && (
+        {result.status === 'idle' && (
           <EmptyState
             icon="search"
-            title="No matching topics"
-            text="Try a shorter word such as “share”, “risk” or “ratio”, or browse all topics."
+            title={query ? 'Type at least 2 characters' : 'What would you like to learn?'}
+            text="Search covers all lessons, their key terms and the financial glossary. Company search will be added with the Company Explorer."
+          />
+        )}
+
+        {result.status === 'loading' && <Loader text="Searching…" />}
+
+        {result.status === 'error' && (
+          <Alert type="error" title="Search failed">
+            <p>{result.error}</p>
+          </Alert>
+        )}
+
+        {result.status === 'ready' && total === 0 && (
+          <EmptyState
+            icon="search"
+            title="No results found"
+            text="Try a shorter or different word, such as “share”, “risk” or “ratio”, or browse all topics."
             action={
               <Link to="/learn" className="btn btn--primary">
                 Browse all topics
@@ -56,34 +81,59 @@ export default function SearchPage() {
           />
         )}
 
-        {categoryResults.length > 0 && (
-          <section className="search-results">
-            <h2>Categories</h2>
-            <ul>
-              {categoryResults.map((c) => (
-                <li key={c.slug}>
-                  <Link to={`/learn/${c.slug}`}>{c.title}</Link>
-                  <p className="text-muted">{c.description}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {result.status === 'ready' && total > 0 && (
+          <div className="search-results-grid">
+            <div>
+              {data.categories.length > 0 && (
+                <section className="search-results">
+                  <h2>Learning categories</h2>
+                  <ul>
+                    {data.categories.map((c) => (
+                      <li key={c.path}>
+                        <Link to={c.path}>{c.title}</Link>
+                        <p className="text-muted">
+                          {c.level} · {c.description}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
-        {lessonResults.length > 0 && (
-          <section className="search-results">
-            <h2>Lessons</h2>
-            <ul>
-              {lessonResults.map((l) => (
-                <li key={l.path}>
-                  <Link to={l.path}>{l.title}</Link>
-                  <p className="text-muted">
-                    {l.categoryTitle} · {l.level}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
+              {data.lessons.length > 0 && (
+                <section className="search-results">
+                  <h2>Lessons ({data.lessons.length})</h2>
+                  <ul>
+                    {data.lessons.map((l) => (
+                      <li key={l.path}>
+                        <Link to={l.path}>{l.title}</Link>
+                        <small className="search-results__cat">{l.categoryTitle}</small>
+                        <p className="text-muted">{l.summary}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+
+            {data.glossary.length > 0 && (
+              <aside className="search-results search-results--glossary card">
+                <h2>
+                  <Icon name="book" size={18} /> Glossary
+                </h2>
+                <dl>
+                  {data.glossary.map((t) => (
+                    <div key={t.term}>
+                      <dt>
+                        <Link to={t.path}>{t.term}</Link>
+                      </dt>
+                      <dd>{t.definition}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </aside>
+            )}
+          </div>
         )}
       </div>
     </>

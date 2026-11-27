@@ -67,6 +67,16 @@ Protected routes need the header `Authorization: Bearer <token>` (the token is r
 
 Search text is escaped before being used in a database query (no regex injection).
 
+## Site search (Phase 5)
+
+| Method | Path | Access | Query | Success |
+|---|---|---|---|---|
+| GET | `/search` | Public | `q` (2–50 characters) | 200 `{ query, categories, lessons, glossary }` |
+
+- Matches the start of words in category titles/descriptions, lesson titles, summaries and key terms, and glossary terms.
+- Lessons whose title matches are listed first, then in curriculum order (maximum 20 lessons, 10 glossary terms).
+- 400 if `q` is shorter than 2 or longer than 50 characters. Company search is added in Phase 6.
+
 ## Admin (Phase 3 — expanded in Phase 11)
 
 | Method | Path | Access | Success |

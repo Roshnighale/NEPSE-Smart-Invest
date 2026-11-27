@@ -734,3 +734,56 @@
   .lesson-box { padding: var(--sp-3) var(--sp-4); }
   .lesson-nav__btn { min-width: 0; flex: 1; }
 }
+
+/* ---------- Search results ---------- */
+.search-results-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--sp-6);
+  align-items: start;
+}
+
+.search-results__cat {
+  display: inline-block;
+  margin-left: var(--sp-2);
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--green-50);
+  color: var(--green-700);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.search-results--glossary {
+  margin-top: var(--sp-6);
+}
+
+.search-results--glossary h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-md);
+}
+
+.search-results--glossary dl {
+  margin: 0;
+}
+
+.search-results--glossary dl > div {
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--grey-100);
+}
+
+.search-results--glossary dt {
+  font-weight: 700;
+}
+
+.search-results--glossary dd {
+  margin: 2px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--grey-600);
+}
+
+@media (max-width: 960px) {
+  .search-results-grid { grid-template-columns: 1fr; }
+}

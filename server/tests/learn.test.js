@@ -194,3 +194,48 @@ describe('GET /api/glossary', () => {
     assert.equal(res.body.count, 0);
   });
 });
+
+describe('Complete curriculum', () => {
+  test('all 5 categories have lessons (33 in total)', async () => {
+    const res = await request(app).get('/api/learn/categories');
+    assert.equal(res.body.totalLessons, 33);
+    assert.deepEqual(res.body.categories.map((c) => c.lessons.length), [9, 5, 8, 7, 4]);
+  });
+
+  test('the last lesson of the curriculum has no next lesson', async () => {
+    const res = await request(app).get('/api/learn/lessons/risk-management/common-beginner-mistakes');
+    assert.equal(res.body.next, null);
+    assert.equal(res.body.prev.path, '/learn/risk-management/capital-management');
+  });
+});
+
+describe('GET /api/search', () => {
+  test('finds lessons, categories and glossary terms', async () => {
+    const res = await request(app).get('/api/search?q=dividend');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.lessons[0].title, 'Dividend Yield'); // title matches rank first
+    assert.ok(res.body.glossary.some((t) => t.term === 'Dividend'));
+  });
+
+  test('finds lessons through their key terms', async () => {
+    const res = await request(app).get('/api/search?q=boid');
+    assert.ok(res.body.lessons.some((l) => l.path === '/learn/stock-market-basics/demat-account'));
+  });
+
+  test('matches categories', async () => {
+    const res = await request(app).get('/api/search?q=risk');
+    assert.ok(res.body.categories.some((c) => c.path === '/learn/risk-management'));
+  });
+
+  test('validates the query length', async () => {
+    assert.equal((await request(app).get('/api/search?q=a')).status, 400);
+    assert.equal((await request(app).get(`/api/search?q=${'x'.repeat(51)}`)).status, 400);
+    assert.equal((await request(app).get('/api/search')).status, 400);
+  });
+
+  test('treats special characters as plain text', async () => {
+    const res = await request(app).get('/api/search?q=' + encodeURIComponent('(.*'));
+    assert.equal(res.status, 200);
+    assert.equal(res.body.lessons.length, 0);
+  });
+});

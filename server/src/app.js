@@ -19,6 +19,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const learnRoutes = require('./routes/learnRoutes');
 const glossaryRoutes = require('./routes/glossaryRoutes');
+const searchRoutes = require('./routes/searchRoutes');
 
 const app = express();
 
@@ -49,6 +50,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/learn', learnRoutes);
 app.use('/api/glossary', glossaryRoutes);
+app.use('/api/search', searchRoutes);
 
 // ---- Errors (must be last) ----
 app.use(notFound);
