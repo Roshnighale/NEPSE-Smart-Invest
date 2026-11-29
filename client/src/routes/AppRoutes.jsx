@@ -16,6 +16,8 @@ import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage';
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage';
 import ProfilePage from '../pages/account/ProfilePage';
 import DashboardPage from '../pages/dashboard/DashboardPage';
+import TradePage from '../pages/trading/TradePage';
+import TransactionsPage from '../pages/trading/TransactionsPage';
 import ComingSoonPage from '../pages/ComingSoonPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import { plannedPages } from './plannedPages';
@@ -65,6 +67,8 @@ export default function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/trade" element={<TradePage />} />
+          <Route path="/transactions" element={<TransactionsPage />} />
           {plannedPages.filter((p) => p.access === 'user').map(plannedRoute)}
         </Route>
 

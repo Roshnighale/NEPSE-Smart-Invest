@@ -13,6 +13,8 @@ const ACTIONS = [
   'PASSWORD_CHANGE',
   'PROFILE_UPDATE',
   'LESSON_COMPLETE',
+  'TRADE_BUY',
+  'TRADE_SELL',
 ];
 
 const activityLogSchema = new mongoose.Schema(

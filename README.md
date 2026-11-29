@@ -13,9 +13,9 @@ BIT Final-Year Project · MERN Stack (MongoDB, Express.js, React.js, Node.js)
 nepse smart/
 ├── client/                React frontend (Vite)
 │   └── src/
-│       ├── api/           axios.js (shared client + token), authApi, dashboardApi, learnApi, marketApi
+│       ├── api/           axios.js (shared client + token), authApi, dashboardApi, learnApi, marketApi, tradingApi
 │       ├── components/
-│       │   ├── common/    Icon, BrandLogo, SearchBox, Feedback, PageHeader, FormField, StatCard
+│       │   ├── common/    Icon, BrandLogo, SearchBox, Feedback, PageHeader, FormField, StatCard, Modal
 │       │   ├── layout/    Navbar, UserMenu, TopicBar, Footer, MainLayout
 │       │   ├── learn/     BlockRenderer, LessonSidebar, TableOfContents
 │       │   ├── market/    MarketBits (DatasetNotice, PriceChange, SampleBadge), MarketSummary
@@ -23,27 +23,27 @@ nepse smart/
 │       ├── context/       AuthContext (who is logged in)
 │       ├── hooks/         useAuth
 │       ├── data/          learningCatalog.js, siteConfig.js
-│       ├── pages/         home/, learn/, auth/, account/, dashboard/, companies/, analysis/, Glossary, Search, About, Disclaimer, ComingSoon, NotFound
+│       ├── pages/         home/, learn/, auth/, account/, dashboard/, companies/, analysis/, trading/, Glossary, Search, About, Disclaimer, ComingSoon, NotFound
 │       ├── routes/        AppRoutes, ProtectedRoute (+ GuestOnlyRoute), plannedPages
-│       ├── styles/        variables, base, layout, components, pages, auth, dashboard, learn, market, analysis (.css)
+│       ├── styles/        variables, base, layout, components, pages, auth, dashboard, learn, market, analysis, trading (.css)
 │       └── utils/         format.js, validation.js, text.js
 ├── server/                Express REST API
 │   ├── src/
-│   │   ├── config/        env.js, db.js
+│   │   ├── config/        env.js, db.js, tradingConfig.js (starting capital, fee assumptions)
 │   │   ├── models/        User, ActivityLog, LearningCategory, Lesson, LearningProgress, GlossaryTerm,
-│   │   │                  Company, PriceHistory, FinancialReport, Dataset
-│   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search, company, market, analysis
-│   │   ├── services/      learningService, marketService, priceImportService (CSV), technicalService, fundamentalService
-│   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search, company, market, analysis
+│   │   │                  Company, PriceHistory, FinancialReport, Dataset, Portfolio, Holding, Transaction
+│   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search, company, market, analysis, trading
+│   │   ├── services/      learningService, marketService, priceImportService (CSV), technicalService, fundamentalService, tradingService
+│   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search, company, market, analysis, trading
 │   │   ├── middleware/    auth (protect/authorize), validate, sanitize, rateLimiters, errorHandler
 │   │   ├── validators/    authValidators.js
-│   │   ├── utils/         ApiError, token, sendEmail, indicators (SMA, EMA, RSI, MACD, Bollinger), ratios (EPS, P/E, ROE, ROA, BVPS, DY)
+│   │   ├── utils/         ApiError, token, sendEmail, indicators (SMA, EMA, RSI, MACD, Bollinger), ratios (EPS, P/E, ROE, ROA, BVPS, DY), fees (trading costs)
 │   │   ├── scripts/       createAdmin, ensureAdmin, importPrices, generateSampleData
 │   │   ├── seed/          seedLearning.js + learning/ content; seedMarket.js + market/ (companies, sample CSVs, financials)
 │   │   ├── app.js         Express app (middleware + routes)
 │   │   ├── server.js      starts the API (MongoDB Atlas)
 │   │   └── devMemoryServer.js  starts the API with a local dev database
-│   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental tests (node:test + Supertest)
+│   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental, fees, trading tests
 └── docs/                  PHASE1_PLAN.md, API.md, DATA_IMPORT.md
 ```
 
@@ -131,8 +131,8 @@ API endpoints are documented in [docs/API.md](docs/API.md).
 | 6 | Company explorer and historical datasets | ✅ Done |
 | 7 | Technical analysis (MA, EMA, RSI, MACD, Bollinger Bands) | ✅ Done |
 | 8 | Fundamental analysis (EPS, P/E, ROE, ROA, BVPS, Dividend Yield) | ✅ Done |
-| 9 | Virtual trading engine | ⏳ Next |
-| 10 | Portfolio, watchlist, trading journal | Planned |
+| 9 | Virtual trading engine (atomic orders, fees, transaction history) | ✅ Done |
+| 10 | Portfolio, watchlist, trading journal | ⏳ Next |
 | 11 | Calculators and admin panel | Planned |
 | 12 | Testing, security review, deployment, documentation | Planned |
 

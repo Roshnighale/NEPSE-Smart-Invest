@@ -167,12 +167,17 @@ export default function CompanyPage() {
 
         <div className="explorer-footer">
           {quote && (
-            <Link to={`/analysis/technical?symbol=${company.symbol}`} className="btn btn--primary">
+            <Link to={`/trade?symbol=${company.symbol}`} className="btn btn--primary">
+              <Icon name="wallet" size={16} /> Virtual trade
+            </Link>
+          )}
+          {quote && (
+            <Link to={`/analysis/technical?symbol=${company.symbol}`} className="btn btn--outline">
               <Icon name="chart" size={16} /> Technical analysis
             </Link>
           )}
           {financials.length > 0 && (
-            <Link to={`/analysis/fundamental?symbol=${company.symbol}`} className="btn btn--primary">
+            <Link to={`/analysis/fundamental?symbol=${company.symbol}`} className="btn btn--outline">
               <Icon name="bars" size={16} /> Fundamental analysis
             </Link>
           )}

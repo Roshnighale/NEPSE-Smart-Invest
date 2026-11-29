@@ -7,15 +7,13 @@ import StatCard from '../../components/common/StatCard';
 import Icon from '../../components/common/Icon';
 import { Alert, Disclaimer, EmptyState, Loader } from '../../components/common/Feedback';
 import { allLessons } from '../../data/learningCatalog';
-import { INITIAL_VIRTUAL_CAPITAL } from '../../data/siteConfig';
 import { daysSince, formatDate, formatNPR, formatRelativeTime } from '../../utils/format';
 
 /*
  * Personal dashboard.
  * Shows only REAL data: account details, recent activity and learning
- * progress (Phase 5). Portfolio figures (Phase 9–10) will be added when those
- * modules are built — until then they are listed under "Coming to your
- * dashboard" instead of showing fake numbers.
+ * progress (Phase 5) and the virtual portfolio (Phase 9). Watchlist and journal
+ * (Phase 10) are listed under "Coming to your dashboard" until they are built.
  */
 
 const activityLabels = {
@@ -27,10 +25,11 @@ const activityLabels = {
   PASSWORD_CHANGE: { text: 'Changed your password', icon: 'shield' },
   PROFILE_UPDATE: { text: 'Updated your profile', icon: 'journal' },
   LESSON_COMPLETE: { text: 'Completed a lesson', icon: 'book' },
+  TRADE_BUY: { text: 'Placed a virtual buy order', icon: 'wallet' },
+  TRADE_SELL: { text: 'Placed a virtual sell order', icon: 'wallet' },
 };
 
 const upcoming = [
-  { icon: 'wallet', title: 'Virtual portfolio', text: `Cash balance from ${formatNPR(INITIAL_VIRTUAL_CAPITAL)}, holdings and profit/loss.`, phase: 9 },
   { icon: 'eye', title: 'Watchlist & journal', text: 'Saved companies and your latest trading-journal notes.', phase: 10 },
 ];
 
@@ -141,11 +140,12 @@ export default function DashboardPage() {
 
             <div className="dash__columns">
               <div className="dash__main">
-                <GettingStarted profileComplete={data.account.profileComplete} learning={learning} />
+                <GettingStarted profileComplete={data.account.profileComplete} learning={learning} trading={data.trading} />
                 <LearningProgress learning={learning} />
               </div>
 
               <aside className="dash__side">
+                <PortfolioCard trading={data.trading} />
                 <RecentActivity items={data.recentActivity} />
                 <section className="card">
                   <h2 className="card__title">Quick links</h2>
@@ -167,7 +167,7 @@ export default function DashboardPage() {
             <section className="dash__upcoming">
               <h2>Coming to your dashboard</h2>
               <p className="text-muted">These sections appear automatically as each module is completed.</p>
-              <div className="grid grid--2">
+              <div className="grid grid--2 upcoming-grid">
                 {upcoming.map((item) => (
                   <div key={item.title} className="card upcoming-card">
                     <div className="upcoming-card__top">
@@ -192,7 +192,7 @@ export default function DashboardPage() {
 }
 
 /* Checklist based only on things we can really check today. */
-function GettingStarted({ profileComplete, learning }) {
+function GettingStarted({ profileComplete, learning, trading }) {
   const steps = [
     { label: 'Create your free account', done: true },
     { label: 'Complete your profile (add a mobile number)', done: profileComplete, to: '/profile', action: 'Complete profile' },
@@ -202,7 +202,7 @@ function GettingStarted({ profileComplete, learning }) {
       to: learning.nextLesson?.path || '/learn',
       action: 'Start lesson',
     },
-    { label: 'Place your first virtual trade', done: false, locked: 'Phase 9' },
+    { label: 'Place your first virtual trade', done: trading.tradeCount > 0, to: '/trade?symbol=ECBL', action: 'Start trading' },
   ];
   const doneCount = steps.filter((s) => s.done).length;
   const percent = Math.round((doneCount / steps.length) * 100);
@@ -294,6 +294,50 @@ function LearningProgress({ learning }) {
             ))}
           </ul>
         </>
+      )}
+    </section>
+  );
+}
+
+/* Virtual portfolio snapshot (real data from the trading engine). */
+function PortfolioCard({ trading }) {
+  const up = trading.totalReturn >= 0;
+  return (
+    <section className="card">
+      <div className="card__header">
+        <h2 className="card__title">Virtual portfolio</h2>
+        <Link to="/trade">Trade</Link>
+      </div>
+      <div className="portfolio-mini">
+        <div>
+          <span>Total value</span>
+          <strong>{formatNPR(trading.totalValue, { decimals: 2 })}</strong>
+        </div>
+        <div>
+          <span>Total return</span>
+          <strong className={up ? 'text-gain' : 'text-loss'}>
+            {up ? '▲' : '▼'} {formatNPR(Math.abs(trading.totalReturn), { decimals: 2 })} ({trading.totalReturnPct.toFixed(2)}%)
+          </strong>
+        </div>
+        <div>
+          <span>Cash</span>
+          <strong>{formatNPR(trading.cash, { decimals: 2 })}</strong>
+        </div>
+        <div>
+          <span>Holdings / trades</span>
+          <strong>
+            {trading.holdingsCount} / {trading.tradeCount}
+          </strong>
+        </div>
+      </div>
+      {trading.tradeCount === 0 ? (
+        <p className="text-muted">
+          You have {formatNPR(trading.initialCapital)} of virtual cash. <Link to="/trade?symbol=ECBL">Place your first practice trade →</Link>
+        </p>
+      ) : (
+        <p className="text-muted">
+          Largest holdings: {trading.topHoldings.map((h) => `${h.symbol} (${h.quantity})`).join(', ') || 'none — all cash'} · <Link to="/transactions">History</Link>
+        </p>
       )}
     </section>
   );

@@ -17,15 +17,7 @@ export const plannedPages = [
     features: ['Latest announcements', 'Managed from the admin panel'],
   },
 
-  // ---- Phase 9 & 10: Trading ----
-  {
-    path: '/trade',
-    access: 'user',
-    title: 'Virtual trading',
-    phase: 9,
-    summary: 'Buy and sell NEPSE shares with simulated money — no real money involved.',
-    features: ['NPR 1,00,000 starting virtual capital', 'Server-side validation of cash and quantity', 'Fee preview before confirming'],
-  },
+  // ---- Phase 10: Portfolio, watchlist, journal ----
   {
     path: '/portfolio',
     access: 'user',
@@ -33,14 +25,6 @@ export const plannedPages = [
     phase: 10,
     summary: 'Track holdings, profit/loss and asset allocation.',
     features: ['Holdings with average price', 'Realised and unrealised profit/loss', 'Allocation and performance charts'],
-  },
-  {
-    path: '/transactions',
-    access: 'user',
-    title: 'Transaction history',
-    phase: 10,
-    summary: 'Every virtual buy and sell you have made.',
-    features: ['Filter by company and type', 'Fees and totals for each trade'],
   },
   {
     path: '/watchlist',

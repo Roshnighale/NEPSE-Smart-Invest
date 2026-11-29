@@ -1,0 +1,339 @@
+/* =========================================================
+   Virtual trading: ticket, breakdown, quote card, modal
+   ========================================================= */
+
+.trade-summary {
+  margin-bottom: var(--sp-5);
+}
+
+.trade-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--sp-5);
+  align-items: start;
+  margin: var(--sp-5) 0;
+}
+
+.trade-ticket .ta-field {
+  margin-bottom: var(--sp-4);
+}
+
+.trade-ticket select {
+  width: 100%;
+}
+
+/* Buy / Sell toggle */
+.side-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: var(--sp-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.side-toggle button {
+  padding: 12px;
+  border: 0;
+  background: var(--white);
+  font-weight: 700;
+  font-size: var(--fs-base);
+  color: var(--grey-600);
+  cursor: pointer;
+}
+
+.side-toggle__buy.active {
+  background: var(--color-primary);
+  color: var(--white);
+}
+
+.side-toggle__sell.active {
+  background: var(--red-600);
+  color: var(--white);
+}
+
+.btn--sell {
+  background: var(--red-600);
+  color: var(--white);
+}
+
+.btn--sell:hover:not(:disabled) {
+  background: #a82626;
+}
+
+.qty-row {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.qty-row .input {
+  width: 140px;
+}
+
+/* Cost breakdown */
+.breakdown {
+  margin-bottom: var(--sp-4);
+}
+
+.breakdown .alert {
+  margin-bottom: var(--sp-3);
+}
+
+.breakdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.breakdown th,
+.breakdown td {
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--grey-200);
+}
+
+.breakdown th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--grey-600);
+}
+
+.breakdown td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.breakdown__total th,
+.breakdown__total td {
+  font-weight: 700;
+  font-size: var(--fs-base);
+  color: var(--grey-800);
+  border-bottom: 2px solid var(--grey-300);
+}
+
+.breakdown__after th,
+.breakdown__after td {
+  border-bottom: 0;
+  color: var(--color-text-muted);
+}
+
+.trade-note {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+/* Quote card */
+.trade-side {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.trade-quote__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-1);
+}
+
+.trade-quote__name strong {
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+}
+
+.trade-quote__name span {
+  flex-basis: 100%;
+  color: var(--grey-600);
+  font-size: var(--fs-sm);
+}
+
+.trade-quote__price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-quote__price .price-change {
+  font-size: var(--fs-sm);
+}
+
+.trade-quote__date {
+  font-size: var(--fs-xs);
+}
+
+.trade-quote__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin: var(--sp-4) 0;
+}
+
+.trade-quote__facts div {
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--grey-50);
+  border-radius: var(--radius-sm);
+}
+
+.trade-quote__facts dt {
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.trade-quote__facts dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-fees summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--green-700);
+}
+
+.trade-fees ul {
+  margin: var(--sp-3) 0;
+  font-size: var(--fs-sm);
+}
+
+.trade-fees p {
+  font-size: var(--fs-xs);
+}
+
+.recent-trades {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-sm);
+}
+
+.recent-trades li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--grey-100);
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Modal ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  background: rgba(16, 26, 43, 0.55);
+}
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 2 * var(--sp-4));
+  overflow-y: auto;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.modal:focus {
+  outline: none;
+}
+
+.modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--grey-100);
+}
+
+.modal__header h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.modal__close {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--grey-500);
+  cursor: pointer;
+}
+
+.modal__close:hover {
+  background: var(--grey-100);
+}
+
+.modal__body {
+  padding: var(--sp-5);
+}
+
+.modal__body .alert {
+  margin-top: var(--sp-3);
+}
+
+.modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-top: 1px solid var(--grey-100);
+  background: var(--grey-50);
+}
+
+.confirm-line {
+  font-size: var(--fs-md);
+}
+
+/* ---------- Dashboard portfolio card ---------- */
+.portfolio-mini {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.portfolio-mini div {
+  padding: var(--sp-3);
+  background: var(--grey-50);
+  border-radius: var(--radius);
+}
+
+.portfolio-mini span {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.portfolio-mini strong {
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 960px) {
+  .trade-grid { grid-template-columns: 1fr; }
+}

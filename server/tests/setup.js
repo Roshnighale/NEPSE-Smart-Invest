@@ -6,12 +6,13 @@ process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test_secret_that_is_long_enough_for_hs256_signing_123456';
 
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
+const { MongoMemoryReplSet } = require('mongodb-memory-server');
 
 let mongo;
 
 async function startTestDB() {
-  mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 120000 } });
+  // A one-node replica set, because virtual trading uses MongoDB transactions
+  mongo = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: 'wiredTiger' }, instanceOpts: [{ launchTimeout: 120000 }] });
   await mongoose.connect(mongo.getUri());
 }
 

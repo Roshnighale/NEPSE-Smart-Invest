@@ -42,8 +42,9 @@ Protected routes need the header `Authorization: Bearer <token>` (the token is r
 
 - `account`: `fullName, role, memberSince, lastLoginAt, loginCount` (logins + registration), `profileComplete`
 - `learning`: the same summary as `GET /learn/progress`
+- `trading`: `cash, marketValue, totalValue, initialCapital, totalReturn, totalReturnPct, realizedPL, unrealizedPL, holdingsCount, topHoldings, tradeCount`
 - `recentActivity`: the user's own last 8 activity-log entries (`action, details, createdAt`), newest first. IP addresses are never returned.
-- Portfolio figures (Phase 9–10) will be added to this response.
+- Watchlist and journal figures (Phase 10) will be added to this response.
 
 ## Learning module (Phase 5)
 
@@ -143,6 +144,43 @@ Formulas live in `server/src/utils/indicators.js` (pure functions) and are unit-
 
 Formulas live in `server/src/utils/ratios.js` and are unit-tested in `server/tests/ratios.test.js` against the lesson example bank (EPS 25, P/E 20, ROE 12.5%, ROA 1%, BVPS 200, P/B 2.5, dividend yield 3%, payout 60%).
 
+## Virtual trading (Phase 9)
+
+Simulated money only. Every user gets one portfolio with `VIRTUAL_INITIAL_CAPITAL` (default NPR 1,00,000), created automatically on first use.
+
+| Method | Path | Access | Body / query | Success |
+|---|---|---|---|---|
+| GET | `/trading/fees` | Public | — | 200 `{ initialCapital, minQuantity, maxQuantity, fees, note }` |
+| GET | `/trading/account` | User | — | 200 `{ account: { initialCapital, cash, investedCost, marketValue, totalValue, unrealizedPL, realizedPL, totalReturn, totalReturnPct, totalFeesPaid, holdings } }` |
+| GET | `/trading/quote/:symbol` | User | — | 200 `{ quote: { company, price, priceDate, change, changePct, cash, position, maxBuyQuantity } }` |
+| POST | `/trading/preview` | User | `{ symbol, type: BUY\|SELL, quantity }` | 200 `{ preview: { …quote, breakdown, valid, errors, cashAfter, quantityAfter } }` — nothing is saved |
+| POST | `/trading/orders` | User | `{ symbol, type: BUY\|SELL, quantity }` | 201 `{ message, transaction, account }` |
+| GET | `/trading/transactions` | User | `type`, `symbol`, `page`, `limit` (1–100) | 200 `{ items, total, page, pages }` newest first |
+
+**Rules enforced on the server (never trusted from the browser):**
+
+1. The price is always the latest close in the stored dataset — any `price` sent by the client is ignored.
+2. A BUY needs cash ≥ amount + commission + SEBON fee; otherwise 400 *Not enough virtual cash*.
+3. A SELL needs at least `quantity` shares in the holding; otherwise 400 *You cannot sell more shares than you own*.
+4. Every order runs in a **MongoDB transaction** (portfolio cash, holding and transaction record change together or not at all).
+5. The checks are part of the update itself (`{ cashBalance: { $gte: cost } }`, `{ quantity: { $gte: qty } }`), so simultaneous orders cannot overspend cash or sell the same shares twice (tested with 5 parallel buys and 4 parallel sells).
+6. Quantity must be a whole number from 1 to 1,00,000. Companies without price data return 422.
+7. Users can only read and trade their own portfolio (the user id always comes from the JWT).
+
+**Costs** (educational assumptions in `server/src/config/tradingConfig.js`, calculated in `server/src/utils/fees.js`):
+
+| Cost | When | Rate |
+|---|---|---|
+| Broker commission | Buy and sell | 0.36% ≤ 50,000 · 0.33% ≤ 5 lakh · 0.31% ≤ 20 lakh · 0.27% ≤ 1 crore · 0.24% above (min NPR 10), one rate for the whole amount |
+| SEBON fee | Buy and sell | 0.015% |
+| DP charge | Sell | NPR 25 |
+| Capital-gains tax | Sell, on profit only | 7.5% if held ≤ 365 days, 5% if longer |
+
+- Holding cost (`totalCost`) includes buy commission and SEBON fee; `averageCost = totalCost ÷ quantity` (like WACC).
+- On a sell, `costBasis` = proportional share of `totalCost`; `realizedPL` = amount received − cost basis (after all fees and tax).
+- Unrealized P/L = market value − total cost (selling fees and tax are not deducted until you sell).
+- Unit tests reproduce the lesson example exactly: buy 100 @ 400 costs NPR 40,150; selling @ 460 gives profit 5,652.50, tax 423.94, net 5,228.56.
+
 ## Admin (Phase 3 — expanded in Phase 11)
 
 | Method | Path | Access | Success |
@@ -183,4 +221,4 @@ Formulas live in `server/src/utils/ratios.js` and are unit-tested in `server/tes
 - **Helmet** security headers, **CORS** restricted to `CLIENT_URL`, 100 KB JSON body limit.
 - Password-reset tokens: 32 random bytes, stored as SHA-256 hash, 15-minute expiry, single use.
 - Same error message for wrong email or wrong password (no account enumeration).
-- Activity log for register, login, failed login, password reset/change, profile updates and completed lessons (auto-deleted after 180 days).
+- Activity log for register, login, failed login, password reset/change, profile updates, completed lessons and virtual trades (auto-deleted after 180 days).

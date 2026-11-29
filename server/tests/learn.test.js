@@ -158,6 +158,8 @@ describe('Progress tracking', () => {
     assert.equal(res.body.dashboard.learning.completedCount, 0);
     assert.ok(res.body.dashboard.learning.totalLessons >= 9);
     assert.equal(res.body.dashboard.learning.byCategory.length, 5);
+    assert.equal(res.body.dashboard.trading.cash, 100000);
+    assert.equal(res.body.dashboard.trading.tradeCount, 0);
   });
 });
 
