@@ -46,8 +46,8 @@ nepse smart/
 │   │   ├── app.js         Express app (middleware + routes)
 │   │   ├── server.js      starts the API (MongoDB Atlas)
 │   │   └── devMemoryServer.js  starts the API with a local dev database
-│   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental, fees, trading, portfolio, calculators, admin, adminContent tests
-└── docs/                  PHASE1_PLAN.md, API.md, DATA_IMPORT.md
+│   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental, fees, trading, portfolio, calculators, admin, adminContent, robustness tests
+└── docs/                  PHASE1_PLAN.md, API.md, DATA_IMPORT.md, SECURITY_REVIEW.md
 ```
 
 ## Requirements
@@ -137,7 +137,7 @@ API endpoints are documented in [docs/API.md](docs/API.md).
 | 9 | Virtual trading engine (atomic orders, fees, transaction history) | ✅ Done |
 | 10 | Portfolio (performance, allocation, reset), watchlist, trading journal | ✅ Done |
 | 11 | Calculators and admin panel | ✅ Done (calculators, announcements, admin dashboard, users, activity log, lesson editor with live preview, company/price CSV/financials management) |
-| 12 | Testing, security review, deployment, documentation | Planned |
+| 12 | Testing, security review, deployment, documentation | 🔶 Part A done (security review: docs/SECURITY_REVIEW.md); part B next (deployment) |
 
 Pages that are not built yet show an honest **"Under development — planned for Phase N"** screen (`client/src/routes/plannedPages.js`).
 

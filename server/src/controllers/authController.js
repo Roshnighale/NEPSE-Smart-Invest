@@ -7,6 +7,10 @@ const sendEmail = require('../utils/sendEmail');
 const { signToken } = require('../utils/token');
 const { logActivity } = require('../models/ActivityLog');
 const { env } = require('../config/env');
+const bcrypt = require('bcryptjs');
+
+// A bcrypt hash (cost 12) of a random value nobody knows; used for timing-safe logins.
+const DUMMY_HASH = bcrypt.hashSync(require('crypto').randomBytes(16).toString('hex'), 12);
 
 /** Standard success response containing a login token and the user. */
 function sendAuthResponse(res, statusCode, user, message) {
@@ -31,8 +35,10 @@ async function login(req, res) {
   const user = await User.findOne({ email }).select('+password');
 
   // Same message for wrong email and wrong password, so attackers cannot
-  // find out which emails are registered.
-  if (!user || !(await user.comparePassword(password))) {
+  // find out which emails are registered. An unknown email is still checked
+  // against a dummy hash, so both cases take the same time to answer.
+  const passwordOk = user ? await user.comparePassword(password) : await bcrypt.compare(String(password), DUMMY_HASH).then(() => false);
+  if (!user || !passwordOk) {
     if (user) logActivity(req, 'LOGIN_FAILED', user._id);
     throw new ApiError(401, 'Invalid email or password');
   }

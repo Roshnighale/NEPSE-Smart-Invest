@@ -1,10 +1,12 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SearchBox from '../../components/common/SearchBox';
 import Icon from '../../components/common/Icon';
 import { Disclaimer } from '../../components/common/Feedback';
 import MarketSummary from '../../components/market/MarketSummary';
 import LatestAnnouncement from '../../components/common/LatestAnnouncement';
-import { learningCategories, popularLessons, totalLessons } from '../../data/learningCatalog';
+import { learningCategories as builtInCategories, popularLessons as builtInPopular } from '../../data/learningCatalog';
+import { learnApi } from '../../api/learnApi';
 import { INITIAL_VIRTUAL_CAPITAL, TECHNICAL_INDICATORS, FUNDAMENTAL_RATIOS } from '../../data/siteConfig';
 import { formatNPR } from '../../utils/format';
 
@@ -34,7 +36,34 @@ const tradingSteps = [
   { icon: 'pie', title: 'Track and learn', text: 'Watch your portfolio, profit/loss and write notes in your journal.' },
 ];
 
+/*
+ * The category list and lesson counts come from the API (so lessons added or
+ * removed by an administrator are reflected). The built-in catalogue is only
+ * shown while loading or if the API cannot be reached.
+ */
+function useCatalog() {
+  const [live, setLive] = useState(null);
+  useEffect(() => {
+    learnApi
+      .getCategories()
+      .then((d) => setLive(d.categories))
+      .catch(() => setLive(null));
+  }, []);
+  if (!live) {
+    return { categories: builtInCategories, popular: builtInPopular, total: builtInCategories.reduce((n, c) => n + c.lessons.length, 0) };
+  }
+  const meta = Object.fromEntries(builtInCategories.map((c) => [c.slug, c]));
+  const categories = live.map((c) => ({ ...meta[c.slug], ...c, lessons: c.lessons }));
+  const livePaths = new Set(live.flatMap((c) => c.lessons.map((l) => l.path)));
+  return {
+    categories,
+    popular: builtInPopular.filter((l) => livePaths.has(l.path)), // only lessons that still exist and are published
+    total: live.reduce((n, c) => n + c.lessons.length, 0),
+  };
+}
+
 export default function HomePage() {
+  const { categories: learningCategories, popular: popularLessons, total: totalLessons } = useCatalog();
   return (
     <>
       <LatestAnnouncement />
@@ -92,7 +121,7 @@ export default function HomePage() {
       <section className="stats-strip" aria-label="Platform at a glance">
         <div className="container stats-strip__grid">
           <div><strong>{learningCategories.length}</strong><span>Learning categories</span></div>
-          <div><strong>{totalLessons}</strong><span>Planned lessons</span></div>
+          <div><strong>{totalLessons}</strong><span>Lessons</span></div>
           <div><strong>{TECHNICAL_INDICATORS.length}</strong><span>Technical indicators</span></div>
           <div><strong>{FUNDAMENTAL_RATIOS.length}</strong><span>Fundamental ratios</span></div>
           <div><strong>{formatNPR(INITIAL_VIRTUAL_CAPITAL)}</strong><span>Virtual starting capital</span></div>

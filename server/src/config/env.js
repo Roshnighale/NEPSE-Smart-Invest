@@ -29,6 +29,10 @@ function assertRequiredEnv({ requireMongo = true } = {}) {
   const problems = [];
   if (requireMongo && !env.mongoUri) problems.push('MONGO_URI is empty');
   if (!env.jwtSecret || env.jwtSecret.length < 32) problems.push('JWT_SECRET must be at least 32 characters');
+  // In production the browser origin must be set explicitly, otherwise CORS
+  // would only allow http://localhost:5173 and the deployed website could not call the API.
+  if (env.isProduction && !process.env.CLIENT_URL) problems.push('CLIENT_URL must be set in production (your Vercel website address)');
+  if (env.isProduction && /change_me|example|your_/i.test(env.jwtSecret)) problems.push('JWT_SECRET still contains a placeholder value');
   if (problems.length) {
     console.error('\n[config] Cannot start the server:');
     problems.forEach((p) => console.error('  - ' + p));
