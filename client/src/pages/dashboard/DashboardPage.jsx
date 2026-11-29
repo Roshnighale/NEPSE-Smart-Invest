@@ -12,8 +12,7 @@ import { daysSince, formatDate, formatNPR, formatRelativeTime } from '../../util
 /*
  * Personal dashboard.
  * Shows only REAL data: account details, recent activity and learning
- * progress (Phase 5) and the virtual portfolio (Phase 9). Watchlist and journal
- * (Phase 10) are listed under "Coming to your dashboard" until they are built.
+ * progress, the virtual portfolio, watchlist and trading journal.
  */
 
 const activityLabels = {
@@ -27,15 +26,15 @@ const activityLabels = {
   LESSON_COMPLETE: { text: 'Completed a lesson', icon: 'book' },
   TRADE_BUY: { text: 'Placed a virtual buy order', icon: 'wallet' },
   TRADE_SELL: { text: 'Placed a virtual sell order', icon: 'wallet' },
+  PORTFOLIO_RESET: { text: 'Reset your virtual portfolio', icon: 'swap' },
+  WATCHLIST_ADD: { text: 'Added a company to your watchlist', icon: 'eye' },
+  JOURNAL_CREATE: { text: 'Wrote a journal entry', icon: 'journal' },
 };
-
-const upcoming = [
-  { icon: 'eye', title: 'Watchlist & journal', text: 'Saved companies and your latest trading-journal notes.', phase: 10 },
-];
 
 const quickLinks = [
   { to: '/learn', icon: 'book', label: 'Learning topics' },
-  { to: '/search', icon: 'search', label: 'Search lessons' },
+  { to: '/companies', icon: 'building', label: 'Companies' },
+  { to: '/portfolio', icon: 'pie', label: 'Portfolio' },
   { to: '/profile', icon: 'user', label: 'Profile settings' },
   { to: '/disclaimer', icon: 'shield', label: 'Disclaimer' },
 ];
@@ -146,6 +145,7 @@ export default function DashboardPage() {
 
               <aside className="dash__side">
                 <PortfolioCard trading={data.trading} />
+                <WatchJournalCard watchlistCount={data.watchlistCount} journal={data.journal} />
                 <RecentActivity items={data.recentActivity} />
                 <section className="card">
                   <h2 className="card__title">Quick links</h2>
@@ -162,26 +162,6 @@ export default function DashboardPage() {
                 </section>
               </aside>
             </div>
-
-            {/* ---------- Honest roadmap of what will appear here ---------- */}
-            <section className="dash__upcoming">
-              <h2>Coming to your dashboard</h2>
-              <p className="text-muted">These sections appear automatically as each module is completed.</p>
-              <div className="grid grid--2 upcoming-grid">
-                {upcoming.map((item) => (
-                  <div key={item.title} className="card upcoming-card">
-                    <div className="upcoming-card__top">
-                      <span className="icon-circle">
-                        <Icon name={item.icon} size={20} />
-                      </span>
-                      <span className="badge badge--blue">Phase {item.phase}</span>
-                    </div>
-                    <h3>{item.title}</h3>
-                    <p>{item.text}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
 
             <Disclaimer compact />
           </>
@@ -339,6 +319,45 @@ function PortfolioCard({ trading }) {
           Largest holdings: {trading.topHoldings.map((h) => `${h.symbol} (${h.quantity})`).join(', ') || 'none — all cash'} · <Link to="/transactions">History</Link>
         </p>
       )}
+    </section>
+  );
+}
+
+function WatchJournalCard({ watchlistCount, journal }) {
+  return (
+    <section className="card">
+      <h2 className="card__title">Watchlist & journal</h2>
+      <div className="portfolio-mini">
+        <div>
+          <span>Companies watched</span>
+          <strong>{watchlistCount}</strong>
+        </div>
+        <div>
+          <span>Journal entries</span>
+          <strong>{journal.count}</strong>
+        </div>
+      </div>
+      {journal.latest.length > 0 ? (
+        <ul className="recent-lessons">
+          {journal.latest.map((j) => (
+            <li key={j.id}>
+              <Icon name="journal" size={14} />
+              <Link to={`/journal/${j.id}/edit`}>{j.title}</Link>
+              <time dateTime={j.createdAt}>{formatRelativeTime(j.createdAt)}</time>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-muted">Record why you trade — it is the fastest way to learn from mistakes.</p>
+      )}
+      <div className="button-row" style={{ marginTop: 'var(--sp-3)' }}>
+        <Link to="/watchlist" className="btn btn--outline btn--sm">
+          Watchlist
+        </Link>
+        <Link to="/journal/new" className="btn btn--outline btn--sm">
+          New journal entry
+        </Link>
+      </div>
     </section>
   );
 }

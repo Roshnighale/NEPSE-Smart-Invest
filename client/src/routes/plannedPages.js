@@ -17,32 +17,6 @@ export const plannedPages = [
     features: ['Latest announcements', 'Managed from the admin panel'],
   },
 
-  // ---- Phase 10: Portfolio, watchlist, journal ----
-  {
-    path: '/portfolio',
-    access: 'user',
-    title: 'My virtual portfolio',
-    phase: 10,
-    summary: 'Track holdings, profit/loss and asset allocation.',
-    features: ['Holdings with average price', 'Realised and unrealised profit/loss', 'Allocation and performance charts'],
-  },
-  {
-    path: '/watchlist',
-    access: 'user',
-    title: 'My watchlist',
-    phase: 10,
-    summary: 'Keep an eye on companies you are interested in.',
-    features: ['Add and remove companies', 'Latest stored price and change'],
-  },
-  {
-    path: '/journal',
-    access: 'user',
-    title: 'Trading journal',
-    phase: 10,
-    summary: 'Write down why you traded and what you learned.',
-    features: ['Create, edit and delete entries', 'Record reasons, observations and lessons'],
-  },
-
   // ---- Phase 11: Calculators & Admin ----
   {
     path: '/calculators',

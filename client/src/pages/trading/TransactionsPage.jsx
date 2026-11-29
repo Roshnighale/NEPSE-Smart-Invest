@@ -131,6 +131,9 @@ export default function TransactionsPage() {
                     <th scope="col" className="num">Net (paid / received)</th>
                     <th scope="col" className="num">Realized P/L</th>
                     <th scope="col" className="num">Cash after</th>
+                    <th scope="col">
+                      <span className="sr-only">Journal</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -163,6 +166,14 @@ export default function TransactionsPage() {
                         {t.realizedPL === null ? '—' : `${t.realizedPL >= 0 ? '+' : '−'}${n2(Math.abs(t.realizedPL))}`}
                       </td>
                       <td className="num">{n2(t.cashAfter)}</td>
+                      <td>
+                        <Link
+                          className="btn btn--outline btn--sm"
+                          to={`/journal/new?tx=${t._id}&symbol=${t.symbol}&title=${encodeURIComponent(`${t.type === 'BUY' ? 'Bought' : 'Sold'} ${t.quantity} ${t.symbol}`)}`}
+                        >
+                          Journal
+                        </Link>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

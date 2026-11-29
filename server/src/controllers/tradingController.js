@@ -3,6 +3,8 @@
  * user's own portfolio (req.user from the verified token).
  */
 const trading = require('../services/tradingService');
+const portfolioService = require('../services/portfolioService');
+const ApiError = require('../utils/ApiError');
 const config = require('../config/tradingConfig');
 const { logActivity } = require('../models/ActivityLog');
 
@@ -28,12 +30,29 @@ async function placeOrder(req, res) {
   const order = orderFrom(req.body);
   const transaction = await trading.executeOrder(req.user._id, order);
   logActivity(req, order.type === 'BUY' ? 'TRADE_BUY' : 'TRADE_SELL', req.user._id, `${order.type} ${order.quantity} ${order.symbol} @ ${transaction.price}`);
+  const account = await trading.getAccount(req.user._id);
+  await portfolioService.recordSnapshot(req.user._id, 'trade', account); // point on the performance chart
   res.status(201).json({
     success: true,
     message: `${order.type === 'BUY' ? 'Bought' : 'Sold'} ${order.quantity} ${order.symbol} shares at NPR ${transaction.price} (virtual)`,
     transaction,
-    account: await trading.getAccount(req.user._id),
+    account,
   });
+}
+
+// GET /api/trading/performance — value history + allocation for the portfolio page
+async function getPerformance(req, res) {
+  const performance = await portfolioService.getPerformance(req.user._id);
+  const account = await trading.getAccount(req.user._id);
+  res.json({ success: true, performance, allocation: portfolioService.allocation(account) });
+}
+
+// POST /api/trading/reset  { confirm: "RESET" }
+async function resetPortfolio(req, res) {
+  if (req.body.confirm !== 'RESET') throw new ApiError(400, 'Type RESET to confirm that you want to start again');
+  const account = await portfolioService.resetPortfolio(req.user._id);
+  logActivity(req, 'PORTFOLIO_RESET', req.user._id);
+  res.json({ success: true, message: `Your virtual portfolio was reset to NPR ${account.initialCapital.toLocaleString('en-IN')}`, account });
 }
 
 // GET /api/trading/transactions?type=&symbol=&page=
@@ -60,4 +79,4 @@ function getFees(req, res) {
   });
 }
 
-module.exports = { getAccount, getQuote, preview, placeOrder, listTransactions, getFees };
+module.exports = { getAccount, getQuote, preview, placeOrder, listTransactions, getFees, getPerformance, resetPortfolio };

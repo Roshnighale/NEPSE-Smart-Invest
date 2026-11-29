@@ -18,6 +18,9 @@ import ProfilePage from '../pages/account/ProfilePage';
 import DashboardPage from '../pages/dashboard/DashboardPage';
 import TradePage from '../pages/trading/TradePage';
 import TransactionsPage from '../pages/trading/TransactionsPage';
+import WatchlistPage from '../pages/portfolio/WatchlistPage';
+import JournalPage from '../pages/journal/JournalPage';
+import JournalFormPage from '../pages/journal/JournalFormPage';
 import ComingSoonPage from '../pages/ComingSoonPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import { plannedPages } from './plannedPages';
@@ -28,6 +31,7 @@ const CompanyPage = lazy(() => import('../pages/companies/CompanyPage'));
 const ComparePage = lazy(() => import('../pages/companies/ComparePage'));
 const TechnicalAnalysisPage = lazy(() => import('../pages/analysis/TechnicalAnalysisPage'));
 const FundamentalAnalysisPage = lazy(() => import('../pages/analysis/FundamentalAnalysisPage'));
+const PortfolioPage = lazy(() => import('../pages/portfolio/PortfolioPage'));
 
 /*
  * All website routes live here.
@@ -69,6 +73,11 @@ export default function AppRoutes() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/trade" element={<TradePage />} />
           <Route path="/transactions" element={<TransactionsPage />} />
+          <Route path="/portfolio" element={<PortfolioPage />} />
+          <Route path="/watchlist" element={<WatchlistPage />} />
+          <Route path="/journal" element={<JournalPage />} />
+          <Route path="/journal/new" element={<JournalFormPage />} />
+          <Route path="/journal/:id/edit" element={<JournalFormPage />} />
           {plannedPages.filter((p) => p.access === 'user').map(plannedRoute)}
         </Route>
 

@@ -8,7 +8,9 @@ import { DatasetNotice, PriceChange, SampleBadge } from '../../components/market
 import PriceChart from '../../components/charts/PriceChart';
 import NotFoundPage from '../NotFoundPage';
 import { marketApi } from '../../api/marketApi';
+import { watchlistApi } from '../../api/tradingApi';
 import { getErrorMessage } from '../../api/axios';
+import useAuth from '../../hooks/useAuth';
 import { formatAmount, formatNumber, formatPct, formatTradeDate } from '../../utils/format';
 
 /*
@@ -68,6 +70,7 @@ export default function CompanyPage() {
           <div>
             <span className="company__symbol">{company.symbol}</span>
             <span className="badge">{company.sector}</span> {company.isSample && <SampleBadge />}
+            <WatchButton symbol={company.symbol} />
           </div>
           {quote && (
             <div className="company__price">
@@ -256,5 +259,62 @@ function RecentHistory({ symbol }) {
         </button>
       )}
     </section>
+  );
+}
+
+/** Add / remove this company from the user's watchlist (guests are asked to log in). */
+function WatchButton({ symbol }) {
+  const { user } = useAuth();
+  const [state, setState] = useState({ symbol: '', status: 'loading', watching: false, error: '' });
+
+  if (user && state.symbol !== symbol && state.status !== 'loading') {
+    setState({ symbol, status: 'loading', watching: false, error: '' });
+  }
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let cancelled = false;
+    watchlistApi
+      .list()
+      .then((d) => !cancelled && setState({ symbol, status: 'ready', watching: d.items.some((i) => i.symbol === symbol), error: '' }))
+      .catch(() => !cancelled && setState({ symbol, status: 'ready', watching: false, error: '' }));
+    return () => {
+      cancelled = true;
+    };
+  }, [symbol, user]);
+
+  if (!user) {
+    return (
+      <Link to="/login" className="btn btn--outline btn--sm watch-btn">
+        <Icon name="eye" size={14} /> Log in to watch
+      </Link>
+    );
+  }
+
+  async function toggle() {
+    const wasWatching = state.watching;
+    setState((s) => ({ ...s, status: 'saving', error: '' }));
+    try {
+      if (wasWatching) await watchlistApi.remove(symbol);
+      else await watchlistApi.add(symbol);
+      setState({ symbol, status: 'ready', watching: !wasWatching, error: '' });
+    } catch (err) {
+      setState({ symbol, status: 'ready', watching: wasWatching, error: getErrorMessage(err) });
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className={`btn btn--sm watch-btn ${state.watching ? 'btn--primary' : 'btn--outline'}`}
+        aria-pressed={state.watching}
+        disabled={state.status !== 'ready'}
+        onClick={toggle}
+      >
+        <Icon name={state.watching ? 'check' : 'eye'} size={14} /> {state.watching ? 'On your watchlist' : 'Add to watchlist'}
+      </button>
+      {state.error && <span className="form-error">{state.error}</span>}
+    </>
   );
 }

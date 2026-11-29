@@ -24,6 +24,8 @@ const companyRoutes = require('./routes/companyRoutes');
 const marketRoutes = require('./routes/marketRoutes');
 const analysisRoutes = require('./routes/analysisRoutes');
 const tradingRoutes = require('./routes/tradingRoutes');
+const watchlistRoutes = require('./routes/watchlistRoutes');
+const journalRoutes = require('./routes/journalRoutes');
 
 const app = express();
 
@@ -59,6 +61,8 @@ app.use('/api/companies', companyRoutes);
 app.use('/api/market', marketRoutes);
 app.use('/api/analysis', analysisRoutes);
 app.use('/api/trading', tradingRoutes);
+app.use('/api/watchlist', watchlistRoutes);
+app.use('/api/journal', journalRoutes);
 
 // ---- Errors (must be last) ----
 app.use(notFound);

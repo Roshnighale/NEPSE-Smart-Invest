@@ -15,6 +15,9 @@ const ACTIONS = [
   'LESSON_COMPLETE',
   'TRADE_BUY',
   'TRADE_SELL',
+  'PORTFOLIO_RESET',
+  'WATCHLIST_ADD',
+  'JOURNAL_CREATE',
 ];
 
 const activityLogSchema = new mongoose.Schema(

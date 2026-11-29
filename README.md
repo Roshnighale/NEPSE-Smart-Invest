@@ -23,18 +23,19 @@ nepse smart/
 │       ├── context/       AuthContext (who is logged in)
 │       ├── hooks/         useAuth
 │       ├── data/          learningCatalog.js, siteConfig.js
-│       ├── pages/         home/, learn/, auth/, account/, dashboard/, companies/, analysis/, trading/, Glossary, Search, About, Disclaimer, ComingSoon, NotFound
+│       ├── pages/         home/, learn/, auth/, account/, dashboard/, companies/, analysis/, trading/, portfolio/, journal/, Glossary, Search, About, Disclaimer, ComingSoon, NotFound
 │       ├── routes/        AppRoutes, ProtectedRoute (+ GuestOnlyRoute), plannedPages
-│       ├── styles/        variables, base, layout, components, pages, auth, dashboard, learn, market, analysis, trading (.css)
+│       ├── styles/        variables, base, layout, components, pages, auth, dashboard, learn, market, analysis, trading, portfolio (.css)
 │       └── utils/         format.js, validation.js, text.js
 ├── server/                Express REST API
 │   ├── src/
 │   │   ├── config/        env.js, db.js, tradingConfig.js (starting capital, fee assumptions)
 │   │   ├── models/        User, ActivityLog, LearningCategory, Lesson, LearningProgress, GlossaryTerm,
-│   │   │                  Company, PriceHistory, FinancialReport, Dataset, Portfolio, Holding, Transaction
-│   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search, company, market, analysis, trading
-│   │   ├── services/      learningService, marketService, priceImportService (CSV), technicalService, fundamentalService, tradingService
-│   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search, company, market, analysis, trading
+│   │   │                  Company, PriceHistory, FinancialReport, Dataset, Portfolio, Holding, Transaction,
+│   │   │                  PortfolioSnapshot, WatchlistItem, JournalEntry
+│   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search, company, market, analysis, trading, watchlist, journal
+│   │   ├── services/      learningService, marketService, priceImportService (CSV), technicalService, fundamentalService, tradingService, portfolioService
+│   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search, company, market, analysis, trading, watchlist, journal
 │   │   ├── middleware/    auth (protect/authorize), validate, sanitize, rateLimiters, errorHandler
 │   │   ├── validators/    authValidators.js
 │   │   ├── utils/         ApiError, token, sendEmail, indicators (SMA, EMA, RSI, MACD, Bollinger), ratios (EPS, P/E, ROE, ROA, BVPS, DY), fees (trading costs)
@@ -43,7 +44,7 @@ nepse smart/
 │   │   ├── app.js         Express app (middleware + routes)
 │   │   ├── server.js      starts the API (MongoDB Atlas)
 │   │   └── devMemoryServer.js  starts the API with a local dev database
-│   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental, fees, trading tests
+│   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental, fees, trading, portfolio tests
 └── docs/                  PHASE1_PLAN.md, API.md, DATA_IMPORT.md
 ```
 
@@ -132,8 +133,8 @@ API endpoints are documented in [docs/API.md](docs/API.md).
 | 7 | Technical analysis (MA, EMA, RSI, MACD, Bollinger Bands) | ✅ Done |
 | 8 | Fundamental analysis (EPS, P/E, ROE, ROA, BVPS, Dividend Yield) | ✅ Done |
 | 9 | Virtual trading engine (atomic orders, fees, transaction history) | ✅ Done |
-| 10 | Portfolio, watchlist, trading journal | ⏳ Next |
-| 11 | Calculators and admin panel | Planned |
+| 10 | Portfolio (performance, allocation, reset), watchlist, trading journal | ✅ Done |
+| 11 | Calculators and admin panel | ⏳ Next |
 | 12 | Testing, security review, deployment, documentation | Planned |
 
 Pages that are not built yet show an honest **"Under development — planned for Phase N"** screen (`client/src/routes/plannedPages.js`).

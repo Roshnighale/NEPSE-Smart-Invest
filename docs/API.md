@@ -43,8 +43,8 @@ Protected routes need the header `Authorization: Bearer <token>` (the token is r
 - `account`: `fullName, role, memberSince, lastLoginAt, loginCount` (logins + registration), `profileComplete`
 - `learning`: the same summary as `GET /learn/progress`
 - `trading`: `cash, marketValue, totalValue, initialCapital, totalReturn, totalReturnPct, realizedPL, unrealizedPL, holdingsCount, topHoldings, tradeCount`
+- `watchlistCount` and `journal: { count, latest }`
 - `recentActivity`: the user's own last 8 activity-log entries (`action, details, createdAt`), newest first. IP addresses are never returned.
-- Watchlist and journal figures (Phase 10) will be added to this response.
 
 ## Learning module (Phase 5)
 
@@ -180,6 +180,44 @@ Simulated money only. Every user gets one portfolio with `VIRTUAL_INITIAL_CAPITA
 - On a sell, `costBasis` = proportional share of `totalCost`; `realizedPL` = amount received − cost basis (after all fees and tax).
 - Unrealized P/L = market value − total cost (selling fees and tax are not deducted until you sell).
 - Unit tests reproduce the lesson example exactly: buy 100 @ 400 costs NPR 40,150; selling @ 460 gives profit 5,652.50, tax 423.94, net 5,228.56.
+
+## Portfolio management, watchlist and journal (Phase 10)
+
+### Portfolio
+
+| Method | Path | Access | Body | Success |
+|---|---|---|---|---|
+| GET | `/trading/performance` | User | — | 200 `{ performance: { initialCapital, points: [{ at, totalValue, cash, marketValue, reason }] }, allocation: { sectors, cash, holdings } }` |
+| POST | `/trading/reset` | User | `{ confirm: "RESET" }` | 200 `{ message, account }` — 400 without the exact word RESET |
+
+- A performance point (`PortfolioSnapshot`) is saved at the start, after every trade and at most once per day when the page is viewed (`reason: start | trade | daily`).
+- Allocation percentages (sectors + cash) add up to 100% of total value.
+- Reset runs in one MongoDB transaction: deletes the user's holdings, transactions and snapshots and restores the starting capital. Watchlist and journal are kept.
+
+### Watchlist
+
+| Method | Path | Access | Body | Success |
+|---|---|---|---|---|
+| GET | `/watchlist` | User | — | 200 `{ count, max, items: [{ symbol, name, sector, isSample, note, addedAt, priceWhenAdded, price, priceDate, change, changePct, changeSinceAddedPct }] }` |
+| POST | `/watchlist` | User | `{ symbol, note? }` | 201 — 409 if already listed, 404 unknown company, 400 when full (50) |
+| PATCH | `/watchlist/:symbol` | User | `{ note }` (≤ 200 chars) | 200 |
+| DELETE | `/watchlist/:symbol` | User | — | 200 — 404 if not on the user's list |
+
+A unique index (user + company) prevents duplicates even when "add" is clicked twice at the same moment.
+
+### Trading journal
+
+| Method | Path | Access | Body / query | Success |
+|---|---|---|---|---|
+| GET | `/journal` | User | `q` (search), `type`, `symbol`, `page` (10 per page) | 200 `{ total, page, pages, entries }` |
+| GET | `/journal/:id` | User | — | 200 `{ entry }` |
+| POST | `/journal` | User | `{ title, entryType?, symbol?, transactionId?, tradeReason?, observations?, lessonsLearned?, tags? }` | 201 `{ entry }` |
+| PUT | `/journal/:id` | User | same as POST | 200 `{ entry }` |
+| DELETE | `/journal/:id` | User | — | 200 |
+
+- `entryType`: `Trade`, `Observation`, `Lesson learned`. Title 3–100 characters; each text section ≤ 2000; at least one section required; up to 5 tags of ≤ 20 characters.
+- `transactionId` may only reference the user's **own** transaction (otherwise 400); the company is filled in from it automatically.
+- Another user's entry id always returns 404, for read, update and delete.
 
 ## Admin (Phase 3 — expanded in Phase 11)
 

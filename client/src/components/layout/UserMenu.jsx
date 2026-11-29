@@ -78,6 +78,8 @@ export default function UserMenu({ onNavigate }) {
           </li>
           <li><Link to="/dashboard" onClick={close}>My dashboard</Link></li>
           <li><Link to="/portfolio" onClick={close}>Virtual portfolio</Link></li>
+          <li><Link to="/watchlist" onClick={close}>Watchlist</Link></li>
+          <li><Link to="/journal" onClick={close}>Trading journal</Link></li>
           <li><Link to="/profile" onClick={close}>Profile settings</Link></li>
           {isAdmin && (
             <li><Link to="/admin" onClick={close}>Admin panel</Link></li>

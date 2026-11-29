@@ -25,6 +25,8 @@ router.get('/account', trading.getAccount);
 router.get('/quote/:symbol', param('symbol').matches(/^[A-Za-z0-9]{2,10}$/).withMessage('Invalid company symbol'), validate, trading.getQuote);
 router.post('/preview', orderRules, validate, trading.preview);
 router.post('/orders', orderRules, validate, trading.placeOrder);
+router.get('/performance', trading.getPerformance);
+router.post('/reset', trading.resetPortfolio);
 router.get(
   '/transactions',
   query('type').optional().isIn(['BUY', 'SELL']).withMessage('Type must be BUY or SELL'),
