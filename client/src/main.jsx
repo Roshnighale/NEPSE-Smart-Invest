@@ -14,6 +14,7 @@ import './styles/market.css';
 import './styles/analysis.css';
 import './styles/trading.css';
 import './styles/portfolio.css';
+import './styles/admin.css';
 
 import App from './App.jsx';
 

@@ -21,6 +21,13 @@ import TransactionsPage from '../pages/trading/TransactionsPage';
 import WatchlistPage from '../pages/portfolio/WatchlistPage';
 import JournalPage from '../pages/journal/JournalPage';
 import JournalFormPage from '../pages/journal/JournalFormPage';
+import CalculatorsPage from '../pages/tools/CalculatorsPage';
+import AnnouncementsPage from '../pages/AnnouncementsPage';
+import AdminLayout from '../pages/admin/AdminLayout';
+import AdminDashboardPage from '../pages/admin/AdminDashboardPage';
+import AdminUsersPage from '../pages/admin/AdminUsersPage';
+import AdminAnnouncementsPage from '../pages/admin/AdminAnnouncementsPage';
+import AdminActivityPage from '../pages/admin/AdminActivityPage';
 import ComingSoonPage from '../pages/ComingSoonPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import { plannedPages } from './plannedPages';
@@ -55,6 +62,8 @@ export default function AppRoutes() {
         <Route path="/analysis/technical" element={<TechnicalAnalysisPage />} />
         <Route path="/analysis/fundamental" element={<FundamentalAnalysisPage />} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path="/calculators" element={<CalculatorsPage />} />
+        <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/disclaimer" element={<DisclaimerPage />} />
         <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
@@ -83,6 +92,12 @@ export default function AppRoutes() {
 
         {/* ---------- Administrators only ---------- */}
         <Route element={<ProtectedRoute roles={['admin']} />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="announcements" element={<AdminAnnouncementsPage />} />
+            <Route path="activity" element={<AdminActivityPage />} />
+          </Route>
           {plannedPages.filter((p) => p.access === 'admin').map(plannedRoute)}
         </Route>
 

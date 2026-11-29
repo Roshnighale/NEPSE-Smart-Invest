@@ -13,7 +13,7 @@ BIT Final-Year Project · MERN Stack (MongoDB, Express.js, React.js, Node.js)
 nepse smart/
 ├── client/                React frontend (Vite)
 │   └── src/
-│       ├── api/           axios.js (shared client + token), authApi, dashboardApi, learnApi, marketApi, tradingApi
+│       ├── api/           axios.js (shared client + token), authApi, dashboardApi, learnApi, marketApi, tradingApi, adminApi
 │       ├── components/
 │       │   ├── common/    Icon, BrandLogo, SearchBox, Feedback, PageHeader, FormField, StatCard, Modal
 │       │   ├── layout/    Navbar, UserMenu, TopicBar, Footer, MainLayout
@@ -23,19 +23,21 @@ nepse smart/
 │       ├── context/       AuthContext (who is logged in)
 │       ├── hooks/         useAuth
 │       ├── data/          learningCatalog.js, siteConfig.js
-│       ├── pages/         home/, learn/, auth/, account/, dashboard/, companies/, analysis/, trading/, portfolio/, journal/, Glossary, Search, About, Disclaimer, ComingSoon, NotFound
+│       ├── pages/         home/, learn/, auth/, account/, dashboard/, companies/, analysis/, trading/, portfolio/, journal/, tools/, admin/, Glossary, Search, About, Disclaimer, ComingSoon, NotFound
 │       ├── routes/        AppRoutes, ProtectedRoute (+ GuestOnlyRoute), plannedPages
-│       ├── styles/        variables, base, layout, components, pages, auth, dashboard, learn, market, analysis, trading, portfolio (.css)
+│       ├── styles/        variables, base, layout, components, pages, auth, dashboard, learn, market, analysis, trading, portfolio, admin (.css)
 │       └── utils/         format.js, validation.js, text.js
 ├── server/                Express REST API
 │   ├── src/
 │   │   ├── config/        env.js, db.js, tradingConfig.js (starting capital, fee assumptions)
 │   │   ├── models/        User, ActivityLog, LearningCategory, Lesson, LearningProgress, GlossaryTerm,
 │   │   │                  Company, PriceHistory, FinancialReport, Dataset, Portfolio, Holding, Transaction,
-│   │   │                  PortfolioSnapshot, WatchlistItem, JournalEntry
-│   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search, company, market, analysis, trading, watchlist, journal
+│   │   │                  PortfolioSnapshot, WatchlistItem, JournalEntry, Announcement
+│   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search, company, market, analysis, trading, watchlist, journal,
+│   │   │                  calculator, announcement
 │   │   ├── services/      learningService, marketService, priceImportService (CSV), technicalService, fundamentalService, tradingService, portfolioService
-│   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search, company, market, analysis, trading, watchlist, journal
+│   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search, company, market, analysis, trading, watchlist, journal,
+│   │   │                  calculators, announcements
 │   │   ├── middleware/    auth (protect/authorize), validate, sanitize, rateLimiters, errorHandler
 │   │   ├── validators/    authValidators.js
 │   │   ├── utils/         ApiError, token, sendEmail, indicators (SMA, EMA, RSI, MACD, Bollinger), ratios (EPS, P/E, ROE, ROA, BVPS, DY), fees (trading costs)
@@ -44,7 +46,7 @@ nepse smart/
 │   │   ├── app.js         Express app (middleware + routes)
 │   │   ├── server.js      starts the API (MongoDB Atlas)
 │   │   └── devMemoryServer.js  starts the API with a local dev database
-│   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental, fees, trading, portfolio tests
+│   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental, fees, trading, portfolio, calculators, admin tests
 └── docs/                  PHASE1_PLAN.md, API.md, DATA_IMPORT.md
 ```
 
@@ -134,7 +136,7 @@ API endpoints are documented in [docs/API.md](docs/API.md).
 | 8 | Fundamental analysis (EPS, P/E, ROE, ROA, BVPS, Dividend Yield) | ✅ Done |
 | 9 | Virtual trading engine (atomic orders, fees, transaction history) | ✅ Done |
 | 10 | Portfolio (performance, allocation, reset), watchlist, trading journal | ✅ Done |
-| 11 | Calculators and admin panel | ⏳ Next |
+| 11 | Calculators and admin panel | 🔶 Part A done (calculators, announcements, admin dashboard, users, activity log); part B next (lesson and company data management) |
 | 12 | Testing, security review, deployment, documentation | Planned |
 
 Pages that are not built yet show an honest **"Under development — planned for Phase N"** screen (`client/src/routes/plannedPages.js`).

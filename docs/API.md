@@ -219,11 +219,44 @@ A unique index (user + company) prevents duplicates even when "add" is clicked t
 - `transactionId` may only reference the user's **own** transaction (otherwise 400); the company is filled in from it automatically.
 - Another user's entry id always returns 404, for read, update and delete.
 
-## Admin (Phase 3 — expanded in Phase 11)
+## Investment calculators (Phase 11)
+
+Public. All costs use the same fee functions as the virtual trading engine (`utils/fees.js`).
+
+| Method | Path | Body | Success |
+|---|---|---|---|
+| POST | `/calculators/fees` | `{ side: BUY\|SELL, quantity, price, buyCostTotal?, holdingDays? }` | 200 `{ result: { amount, brokerage, brokerageRate, sebon, dp, cgt, totalFees, total } }` |
+| POST | `/calculators/profit-loss` | `{ quantity, buyPrice, sellPrice, holdingDays? }` | 200 `{ result: { buy, sell, grossChange, totalCosts, netProfit, returnPct, breakEvenPrice } }` |
+| POST | `/calculators/affordable` | `{ amount, price }` | 200 `{ result: { quantity, cost, leftover } }` |
+
+- `breakEvenPrice` is the lowest sell price (to NPR 0.1) at which the amount received covers the full purchase cost.
+- The percentage-return calculator on the website is pure arithmetic (no fees) and runs in the browser: total return, annualised return `((End + Income) ÷ Start)^(1/years) − 1` and real return after inflation.
+
+## Announcements (Phase 11)
 
 | Method | Path | Access | Success |
 |---|---|---|---|
-| GET | `/admin/overview` | Admin | 200 `{ stats: { totalUsers, admins, activeUsers } }` |
+| GET | `/announcements?page=&limit=` | Public | 200 `{ total, page, pages, announcements: [{ id, title, body, type, publishedAt }] }` — published only, newest first |
+| GET | `/admin/announcements` | Admin | 200 `{ announcements }` — drafts included, with author |
+| POST | `/admin/announcements` | Admin | `{ title (3–150), body (10–3000), type: info\|update\|maintenance, isPublished }` → 201 |
+| PUT | `/admin/announcements/:id` | Admin | same body → 200 (`publishedAt` set the first time it is published) |
+| DELETE | `/admin/announcements/:id` | Admin | 200 |
+
+## Admin (Phases 3 and 11)
+
+Every `/admin/*` route requires a logged-in **admin** (401 for guests, 403 for normal users — tested for every route).
+
+| Method | Path | Query / body | Success |
+|---|---|---|---|
+| GET | `/admin/overview` | — | 200 `{ stats: { totalUsers, admins, activeUsers, newUsers7d, activeToday }, learning, market, trading, community, recentActivity }` |
+| GET | `/admin/users` | `q`, `role` (user\|admin), `status` (active\|inactive), `page` | 200 `{ total, page, pages, users: [{ id, fullName, email, phone, role, isActive, createdAt, lastLoginAt, trades, lessonsCompleted, isYou }] }` — never passwords |
+| PATCH | `/admin/users/:id` | `{ role?, isActive? }` | 200 — 400 when changing your own account or nothing to change |
+| GET | `/admin/activity` | `action`, `q` (user name/email or details), `page` | 200 `{ total, page, pages, actions, items }` |
+
+- A deactivated user cannot log in, and their existing token is rejected immediately (403) by the `protect` middleware.
+- A safety check also refuses any change that would leave no active administrator.
+- Admin actions are written to the activity log (`ADMIN_USER_UPDATE`, `ADMIN_ANNOUNCEMENT_*`).
+- Learning-content and company-data management endpoints are added in Phase 11 part B.
 
 ## Validation rules
 
