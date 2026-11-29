@@ -36,6 +36,12 @@ function errorHandler(err, req, res, next) {
     message = field === 'email' ? 'An account with this email already exists' : `Duplicate value for ${field}`;
   }
 
+  // Body bigger than the allowed size
+  if (err.type === 'entity.too.large') {
+    statusCode = 413;
+    message = 'The data sent is too large';
+  }
+
   // Malformed JSON body
   if (err.type === 'entity.parse.failed') {
     statusCode = 400;

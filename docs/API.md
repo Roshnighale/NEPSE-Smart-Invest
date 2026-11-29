@@ -256,7 +256,46 @@ Every `/admin/*` route requires a logged-in **admin** (401 for guests, 403 for n
 - A deactivated user cannot log in, and their existing token is rejected immediately (403) by the `protect` middleware.
 - A safety check also refuses any change that would leave no active administrator.
 - Admin actions are written to the activity log (`ADMIN_USER_UPDATE`, `ADMIN_ANNOUNCEMENT_*`).
-- Learning-content and company-data management endpoints are added in Phase 11 part B.
+- Admin content actions are logged too: `ADMIN_CATEGORY_*`, `ADMIN_LESSON_*`, `ADMIN_COMPANY_*`, `ADMIN_PRICES_*`, `ADMIN_FINANCIALS_*`.
+
+### Admin — learning content (Phase 11 part B)
+
+| Method | Path | Body | Success |
+|---|---|---|---|
+| GET | `/admin/learning` | — | 200 `{ blockTypes, limits, categories: [{ id, title, slug, level, order, color, isPublished, lessons: [{ id, title, slug, order, isPublished, completions, path }] }] }` — drafts included |
+| POST | `/admin/categories` | `{ title (3–100), slug?, description?, level?, order?, color? (#rrggbb), isPublished? }` | 201 — slug made from the title if empty; order defaults to last |
+| PUT | `/admin/categories/:id` | same | 200 — the slug only changes if one is sent |
+| DELETE | `/admin/categories/:id` | — | 200; **409** while the category still has lessons |
+| GET | `/admin/lessons/:id` | — | 200 `{ lesson }` with blocks, key terms, takeaways, related ids (drafts included) |
+| POST | `/admin/lessons` | `{ categoryId, title (3–150), slug?, summary (10–400), estimatedMinutes?, order?, isPublished?, blocks[], keyTerms?, keyTakeaways?, relatedLessons? }` | 201 |
+| PUT | `/admin/lessons/:id` | same | 200 — moving a lesson to another category also moves learners' progress records |
+| PATCH | `/admin/lessons/:id/publish` | `{ isPublished }` | 200 |
+| DELETE | `/admin/lessons/:id` | — | 200 `{ removedProgress }` — also removes progress, related-lesson links and glossary links |
+
+- Blocks are cleaned by `utils/lessonInput.js`: only the fields of each block type are kept, strings are trimmed, empty list items and rows are removed, table rows are padded/cut to the number of columns. Problems come back as 400 with one message per block, e.g. `Block 2 (list): add at least one item`.
+- Content is stored as plain text blocks (never HTML) and rendered by React, so admin-entered text cannot inject scripts.
+- Draft lessons (`isPublished: false`) are hidden from the learning pages, search, previous/next navigation and progress totals.
+
+### Admin — companies and market data (Phase 11 part B)
+
+| Method | Path | Body / query | Success |
+|---|---|---|---|
+| GET | `/admin/companies` | `q`, `sector`, `type` (sample\|real), `status` (active\|inactive) | 200 `{ sectors, total, companies: [{ symbol, name, sector, isSample, isActive, priceDays, priceFrom, priceTo, financialReports, holders }] }` |
+| POST | `/admin/companies` | `{ symbol, name, sector, description?, website?, isActive? }` | 201 — always a **real** company profile (`isSample` cannot be set) |
+| PUT | `/admin/companies/:symbol` | same without symbol | 200 — the symbol cannot change |
+| DELETE | `/admin/companies/:symbol` | — | 200 — deletes prices, financials and watchlist entries; journal entries are kept. 400 for sample companies, **409** if any user has virtual trades in it (deactivate instead) |
+| GET | `/admin/companies/:symbol/prices` | — | 200 `{ priceDays, datasets, recent }` |
+| POST | `/admin/companies/:symbol/prices` | `{ csvText, source (3–300), dryRun? }` | 200 — with `dryRun: true` nothing is saved: `{ validRows, newDays, existingDays, firstDate, lastDate, errorCount, errors (first 50) }`. Otherwise `{ inserted, updated, ... }` |
+| DELETE | `/admin/companies/:symbol/prices` | — | 200; **409** while any user holds the company |
+| GET | `/admin/companies/:symbol/financials` | — | 200 `{ figures, reports: [{ id, fiscalYear, period, netProfit, totalEquity, totalAssets, sharesOutstanding, cashDividendPct, bonusSharePct, dataset }] }` |
+| PUT | `/admin/companies/:symbol/financials` | `{ fiscalYear (2081/82), period?, figures (number or null/empty), reportDate?, source }` | 200 — creates or replaces that year/period |
+| DELETE | `/admin/companies/:symbol/financials/:reportId` | — | 200 |
+
+Data-honesty rules enforced by the server:
+
+- CSV upload is for **real** companies only, and needs a source. Each company gets its own dataset record (`real-prices-<symbol>`) so pages show the correct source and dates. Sample companies keep their generated prices.
+- Real financial figures need a source (`real-financials-<symbol>` dataset). Figures for a sample company always stay in the `sample-financials` dataset, labelled SAMPLE.
+- The price upload route accepts up to **2 MB** of JSON (parsed only after the admin check); every other route keeps the 100 KB limit (413 when exceeded).
 
 ## Validation rules
 

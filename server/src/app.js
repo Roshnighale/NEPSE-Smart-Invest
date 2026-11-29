@@ -37,7 +37,11 @@ app.set('trust proxy', 1);
 // ---- Security & parsing ----
 app.use(helmet()); // secure HTTP headers
 app.use(cors({ origin: env.clientUrl })); // only our frontend may call the API from a browser
-app.use(express.json({ limit: '100kb' })); // parse JSON bodies (with a size limit)
+// Parse JSON bodies with a 100 KB limit. The one exception is the admin price
+// CSV upload, which has its own 2 MB parser inside adminRoutes (after the admin check).
+const PRICE_UPLOAD_PATH = /^\/api\/admin\/companies\/[A-Za-z0-9]{2,10}\/prices\/?$/;
+const jsonParser = express.json({ limit: '100kb' });
+app.use((req, res, next) => (req.method === 'POST' && PRICE_UPLOAD_PATH.test(req.path) ? next() : jsonParser(req, res, next)));
 app.use(sanitizeRequest); // block NoSQL-injection keys like $ne
 if (!env.isTest) app.use(morgan(env.isProduction ? 'combined' : 'dev')); // request logging
 

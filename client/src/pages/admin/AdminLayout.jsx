@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
+import { Loader } from '../../components/common/Feedback';
 
 /*
  * Shared layout for all /admin pages: a sidebar menu and the page content.
@@ -9,6 +11,8 @@ import Icon from '../../components/common/Icon';
 const LINKS = [
   { to: '/admin', label: 'Dashboard', icon: 'bars', end: true },
   { to: '/admin/users', label: 'Users', icon: 'user' },
+  { to: '/admin/learning', label: 'Lessons', icon: 'book' },
+  { to: '/admin/companies', label: 'Companies & data', icon: 'building' },
   { to: '/admin/announcements', label: 'Announcements', icon: 'info' },
   { to: '/admin/activity', label: 'Activity log', icon: 'clock' },
 ];
@@ -33,7 +37,9 @@ export default function AdminLayout() {
           ))}
         </nav>
         <div className="admin__content">
-          <Outlet />
+          <Suspense fallback={<Loader text="Loading…" />}>
+            <Outlet />
+          </Suspense>
         </div>
       </div>
     </div>

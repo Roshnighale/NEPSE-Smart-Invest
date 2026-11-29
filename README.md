@@ -34,19 +34,19 @@ nepse smart/
 │   │   │                  Company, PriceHistory, FinancialReport, Dataset, Portfolio, Holding, Transaction,
 │   │   │                  PortfolioSnapshot, WatchlistItem, JournalEntry, Announcement
 │   │   ├── controllers/   auth, user, admin, dashboard, learn, glossary, search, company, market, analysis, trading, watchlist, journal,
-│   │   │                  calculator, announcement
+│   │   │                  calculator, announcement, adminLearning, adminMarket
 │   │   ├── services/      learningService, marketService, priceImportService (CSV), technicalService, fundamentalService, tradingService, portfolioService
 │   │   ├── routes/        auth, user, admin, dashboard, learn, glossary, search, company, market, analysis, trading, watchlist, journal,
 │   │   │                  calculators, announcements
 │   │   ├── middleware/    auth (protect/authorize), validate, sanitize, rateLimiters, errorHandler
 │   │   ├── validators/    authValidators.js
-│   │   ├── utils/         ApiError, token, sendEmail, indicators (SMA, EMA, RSI, MACD, Bollinger), ratios (EPS, P/E, ROE, ROA, BVPS, DY), fees (trading costs)
+│   │   ├── utils/         ApiError, token, sendEmail, indicators (SMA, EMA, RSI, MACD, Bollinger), ratios (EPS, P/E, ROE, ROA, BVPS, DY), fees (trading costs), lessonInput (lesson editor checks)
 │   │   ├── scripts/       createAdmin, ensureAdmin, importPrices, generateSampleData
 │   │   ├── seed/          seedLearning.js + learning/ content; seedMarket.js + market/ (companies, sample CSVs, financials)
 │   │   ├── app.js         Express app (middleware + routes)
 │   │   ├── server.js      starts the API (MongoDB Atlas)
 │   │   └── devMemoryServer.js  starts the API with a local dev database
-│   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental, fees, trading, portfolio, calculators, admin tests
+│   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental, fees, trading, portfolio, calculators, admin, adminContent tests
 └── docs/                  PHASE1_PLAN.md, API.md, DATA_IMPORT.md
 ```
 
@@ -111,8 +111,8 @@ Open http://localhost:5173.
 | server | `npm run dev` | API with Atlas, restarts on file changes |
 | server | `npm run dev:memory` | API with the local development database |
 | server | `npm run create-admin` | Creates/promotes the admin account from `.env` |
-| server | `npm run seed:learning` | Loads/updates lessons and glossary (keeps users' progress) |
-| server | `npm run seed:market` | Loads companies, sample prices and sample financials |
+| server | `npm run seed:learning` | Adds missing lessons and glossary terms (insert-only: keeps admin edits and users' progress). Add `-- --update` to reset them to the files |
+| server | `npm run seed:market` | Adds missing companies, sample prices and sample financials (insert-only). Add `-- --update` to reset sample data |
 | server | `npm run import:prices -- --symbol X --file X.csv --source "…"` | Imports real historical prices ([guide](docs/DATA_IMPORT.md)) |
 | server | `npm run generate:sample` | Regenerates the sample price CSV files |
 | server | `npm test` | Runs the automated API tests (own temporary database) |
@@ -136,7 +136,7 @@ API endpoints are documented in [docs/API.md](docs/API.md).
 | 8 | Fundamental analysis (EPS, P/E, ROE, ROA, BVPS, Dividend Yield) | ✅ Done |
 | 9 | Virtual trading engine (atomic orders, fees, transaction history) | ✅ Done |
 | 10 | Portfolio (performance, allocation, reset), watchlist, trading journal | ✅ Done |
-| 11 | Calculators and admin panel | 🔶 Part A done (calculators, announcements, admin dashboard, users, activity log); part B next (lesson and company data management) |
+| 11 | Calculators and admin panel | ✅ Done (calculators, announcements, admin dashboard, users, activity log, lesson editor with live preview, company/price CSV/financials management) |
 | 12 | Testing, security review, deployment, documentation | Planned |
 
 Pages that are not built yet show an honest **"Under development — planned for Phase N"** screen (`client/src/routes/plannedPages.js`).

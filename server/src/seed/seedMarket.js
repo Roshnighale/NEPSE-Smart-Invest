@@ -6,10 +6,19 @@
  * Safe to run many times: companies are matched by symbol, prices by
  * company + date, financials by company + fiscal year. Real prices you have
  * imported for real companies are never touched.
+ *
+ * By default the seed is INSERT-ONLY, so changes made by an administrator
+ * (company details, uploaded prices, edited financial figures) are kept:
+ *   - companies and financial reports are only created when missing;
+ *   - sample prices are only loaded for a sample company with no prices yet.
+ * Run with --update to reset the sample data back to the files:
+ *
+ *   npm run seed:market -- --update
  */
 const fs = require('fs');
 const path = require('path');
 const Company = require('../models/Company');
+const PriceHistory = require('../models/PriceHistory');
 const Dataset = require('../models/Dataset');
 const FinancialReport = require('../models/FinancialReport');
 const { importPrices } = require('../services/priceImportService');
@@ -26,10 +35,11 @@ const SAMPLE_PRICE_DATASET = {
   notes: 'Random-walk model with NEPSE-style ±10% daily limits, Sunday–Thursday trading days. Public holidays are not removed.',
 };
 
-async function seedMarket({ log = console.log } = {}) {
+async function seedMarket({ log = console.log, update = false } = {}) {
   // 1. Companies
   for (const { generator, ...data } of sampleCompanies) {
-    await Company.findOneAndUpdate({ symbol: data.symbol }, { ...data, isSample: true }, { upsert: true, runValidators: true, setDefaultsOnInsert: true });
+    const fields = { ...data, isSample: true };
+    await Company.updateOne({ symbol: data.symbol }, update ? fields : { $setOnInsert: fields }, { upsert: true, runValidators: true, setDefaultsOnInsert: true });
   }
   for (const data of realCompanyProfiles) {
     // Only create real profiles if missing — never overwrite edits made later by an admin.
@@ -39,6 +49,10 @@ async function seedMarket({ log = console.log } = {}) {
   // 2. Sample prices — through the same importer used for real CSV files
   let priceRows = 0;
   for (const company of sampleCompanies) {
+    if (!update) {
+      const doc = await Company.findOne({ symbol: company.symbol }).select('_id');
+      if (doc && (await PriceHistory.exists({ company: doc._id }))) continue; // already loaded (or replaced by an admin)
+    }
     const file = path.join(SAMPLE_DIR, `${company.symbol}.csv`);
     if (!fs.existsSync(file)) {
       log(`[seed] Missing ${file} — run "npm run generate:sample" first`);
@@ -66,9 +80,10 @@ async function seedMarket({ log = console.log } = {}) {
   );
   const companyIds = Object.fromEntries((await Company.find({ isSample: true }).select('symbol')).map((c) => [c.symbol, c._id]));
   for (const { symbol, ...report } of sampleFinancials) {
-    await FinancialReport.findOneAndUpdate(
+    const fields = { ...report, company: companyIds[symbol], dataset: financialDataset._id };
+    await FinancialReport.updateOne(
       { company: companyIds[symbol], fiscalYear: report.fiscalYear, period: report.period },
-      { ...report, company: companyIds[symbol], dataset: financialDataset._id },
+      update ? fields : { $setOnInsert: fields },
       { upsert: true, runValidators: true, setDefaultsOnInsert: true },
     );
   }
@@ -80,7 +95,7 @@ async function seedMarket({ log = console.log } = {}) {
     financialReports: sampleFinancials.length,
   };
   log(
-    `[seed] Market data loaded: ${summary.sampleCompanies} sample companies (${summary.priceRows} price rows), ` +
+    `[seed] Market data (${update ? 'update' : 'insert-only'}): ${summary.sampleCompanies} sample companies (${summary.priceRows} price rows), ` +
       `${summary.realProfiles} real company profiles, ${summary.financialReports} sample financial reports`,
   );
   return summary;
@@ -95,7 +110,7 @@ if (require.main === module) {
     assertRequiredEnv();
     try {
       await connectDB(env.mongoUri);
-      await seedMarket();
+      await seedMarket({ update: process.argv.includes('--update') });
     } catch (err) {
       console.error('[seed] Failed:', err.message);
       process.exitCode = 1;

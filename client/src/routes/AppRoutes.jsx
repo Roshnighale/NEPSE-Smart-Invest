@@ -24,10 +24,6 @@ import JournalFormPage from '../pages/journal/JournalFormPage';
 import CalculatorsPage from '../pages/tools/CalculatorsPage';
 import AnnouncementsPage from '../pages/AnnouncementsPage';
 import AdminLayout from '../pages/admin/AdminLayout';
-import AdminDashboardPage from '../pages/admin/AdminDashboardPage';
-import AdminUsersPage from '../pages/admin/AdminUsersPage';
-import AdminAnnouncementsPage from '../pages/admin/AdminAnnouncementsPage';
-import AdminActivityPage from '../pages/admin/AdminActivityPage';
 import ComingSoonPage from '../pages/ComingSoonPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import { plannedPages } from './plannedPages';
@@ -39,6 +35,15 @@ const ComparePage = lazy(() => import('../pages/companies/ComparePage'));
 const TechnicalAnalysisPage = lazy(() => import('../pages/analysis/TechnicalAnalysisPage'));
 const FundamentalAnalysisPage = lazy(() => import('../pages/analysis/FundamentalAnalysisPage'));
 const PortfolioPage = lazy(() => import('../pages/portfolio/PortfolioPage'));
+// Admin pages are only downloaded by administrators.
+const AdminDashboardPage = lazy(() => import('../pages/admin/AdminDashboardPage'));
+const AdminUsersPage = lazy(() => import('../pages/admin/AdminUsersPage'));
+const AdminAnnouncementsPage = lazy(() => import('../pages/admin/AdminAnnouncementsPage'));
+const AdminActivityPage = lazy(() => import('../pages/admin/AdminActivityPage'));
+const AdminLearningPage = lazy(() => import('../pages/admin/AdminLearningPage'));
+const AdminLessonEditorPage = lazy(() => import('../pages/admin/AdminLessonEditorPage'));
+const AdminCompaniesPage = lazy(() => import('../pages/admin/AdminCompaniesPage'));
+const AdminCompanyDataPage = lazy(() => import('../pages/admin/AdminCompanyDataPage'));
 
 /*
  * All website routes live here.
@@ -95,6 +100,11 @@ export default function AppRoutes() {
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
             <Route path="users" element={<AdminUsersPage />} />
+            <Route path="learning" element={<AdminLearningPage />} />
+            <Route path="learning/lessons/new" element={<AdminLessonEditorPage />} />
+            <Route path="learning/lessons/:id" element={<AdminLessonEditorPage />} />
+            <Route path="companies" element={<AdminCompaniesPage />} />
+            <Route path="companies/:symbol" element={<AdminCompanyDataPage />} />
             <Route path="announcements" element={<AdminAnnouncementsPage />} />
             <Route path="activity" element={<AdminActivityPage />} />
           </Route>

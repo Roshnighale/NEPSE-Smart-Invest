@@ -55,6 +55,17 @@ npm run import:prices -- --symbol NABIL --file "C:\data\NABIL.csv" --source "NEP
 
 Open `http://localhost:5173/companies/NABIL`. The price chart, statistics and OHLCV table appear, labelled “Historical educational data — not live prices” with your source and coverage dates.
 
+## Uploading prices from the admin panel (Phase 11)
+
+Instead of the command line, an administrator can upload a CSV for a **real** company:
+
+1. Log in as admin and open **Admin → Companies & data**.
+2. Click **Data** next to the company (add it first with **Add real company** if needed).
+3. Choose the CSV file and click **Check file** — nothing is saved yet; every problem row is listed with its line number.
+4. Enter the source (e.g. "NEPSE website, downloaded 2026-11-27") and click **Import**.
+
+The same rules apply as for `npm run import:prices`: existing days are updated, new days added. Files up to 1.9 MB are accepted (split bigger files). Financial figures can be entered on the same page, also with a source.
+
 ## Regenerating the sample data
 
 ```powershell
@@ -63,3 +74,9 @@ npm run seed:market
 ```
 
 The generator is deterministic, so it always produces the same numbers. `seed:market` never touches real prices you have imported.
+
+Since Phase 11 the seeds are **insert-only**: they add missing companies, prices and financial reports but never overwrite existing ones, so edits made in the admin panel survive a restart of the dev server. To reset the sample data back to the files, run:
+
+```powershell
+npm run seed:market -- --update
+```

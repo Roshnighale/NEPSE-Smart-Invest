@@ -17,6 +17,17 @@ export const ACTION_LABELS = {
   ADMIN_ANNOUNCEMENT_CREATE: 'Admin: created announcement',
   ADMIN_ANNOUNCEMENT_UPDATE: 'Admin: edited announcement',
   ADMIN_ANNOUNCEMENT_DELETE: 'Admin: deleted announcement',
+  ADMIN_CATEGORY_SAVE: 'Admin: saved learning category',
+  ADMIN_CATEGORY_DELETE: 'Admin: deleted learning category',
+  ADMIN_LESSON_CREATE: 'Admin: created lesson',
+  ADMIN_LESSON_UPDATE: 'Admin: edited lesson',
+  ADMIN_LESSON_DELETE: 'Admin: deleted lesson',
+  ADMIN_COMPANY_SAVE: 'Admin: saved company',
+  ADMIN_COMPANY_DELETE: 'Admin: deleted company',
+  ADMIN_PRICES_IMPORT: 'Admin: imported prices',
+  ADMIN_PRICES_DELETE: 'Admin: deleted prices',
+  ADMIN_FINANCIALS_SAVE: 'Admin: saved financial figures',
+  ADMIN_FINANCIALS_DELETE: 'Admin: deleted financial figures',
 };
 
 export const actionLabel = (action) => ACTION_LABELS[action] || action;

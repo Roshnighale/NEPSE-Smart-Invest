@@ -150,3 +150,239 @@
 @media (max-width: 600px) {
   .announce-bar__inner { flex-wrap: wrap; }
 }
+
+/* =========================================================
+   Admin content management (Phase 11 part B)
+   ========================================================= */
+.admin .ta-field select { min-width: 0; }
+
+.link-button {
+  display: inline-block;
+  margin-bottom: var(--sp-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link, var(--color-primary));
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-button:hover { text-decoration: underline; }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--grey-600);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.icon-btn:hover:not(:disabled) { background: var(--grey-100); }
+.icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.icon-btn--danger:hover:not(:disabled) { background: var(--red-50); color: var(--red-600); border-color: var(--red-600); }
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 var(--sp-4);
+  align-items: start;
+}
+
+.form-row--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.input--color {
+  height: 42px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+/* ---- Lessons overview ---- */
+.admin-cat {
+  margin-bottom: var(--sp-4);
+  border-top: 4px solid var(--cat-color, var(--color-primary));
+}
+
+.admin-cat__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.admin-cat__head h2 { margin: 0 0 4px; font-size: var(--fs-lg); }
+.admin-cat__head p { margin: 0; font-size: var(--fs-sm); }
+.admin-cat__empty { margin: 0; }
+
+/* ---- Lesson editor ---- */
+.lesson-editor .admin__title-row { flex-wrap: wrap; align-items: flex-end; }
+
+.editor-dirty {
+  display: inline-block;
+  margin: 0 0 var(--sp-3);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--gold-100);
+  color: #5c4306;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.editor-errors { margin: var(--sp-2) 0 0; padding-left: 1.2em; font-size: var(--fs-sm); }
+
+.lesson-editor__grid {
+  display: grid;
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .lesson-editor__grid--split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+.lesson-editor__form { display: grid; gap: var(--sp-4); }
+
+.editor-section { margin: 0; min-width: 0; }
+
+.editor-section legend {
+  padding: 0 var(--sp-2);
+  font-weight: 700;
+  font-size: var(--fs-base);
+}
+
+.block-list {
+  list-style: none;
+  margin: 0 0 var(--sp-3);
+  padding: 0;
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.block-editor {
+  padding: var(--sp-3);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--grey-300, #c9ced6);
+  border-radius: var(--radius);
+  background: var(--grey-50);
+}
+
+.block-editor--heading { border-left-color: var(--navy-800); }
+.block-editor--example { border-left-color: var(--color-primary); }
+.block-editor--tip { border-left-color: #2a78d6; }
+.block-editor--warning { border-left-color: #eda100; }
+.block-editor--formula { border-left-color: #6250d6; }
+.block-editor--error { border-color: var(--red-600); background: var(--red-50); }
+
+.block-editor__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.block-editor__tools { display: flex; gap: 4px; }
+.block-editor__hint { margin: 2px 0 var(--sp-2); }
+.block-editor .form-group { margin-bottom: var(--sp-2); }
+
+.block-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.term-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.term-row__error { grid-column: 1 / -1; margin: 0; }
+
+.related-picker {
+  max-height: 260px;
+  overflow-y: auto;
+  display: grid;
+  gap: 6px;
+  padding-right: var(--sp-2);
+}
+
+.related-picker .checkbox { margin: 0; }
+
+.lesson-editor__preview {
+  position: sticky;
+  top: calc(var(--navbar-h) + var(--sp-4));
+  max-height: calc(100vh - var(--navbar-h) - var(--sp-6));
+  overflow-y: auto;
+}
+
+.lesson-editor__grid--preview .lesson-editor__preview { position: static; max-height: none; overflow: visible; }
+
+.preview-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.preview-card { padding: var(--sp-5); }
+.preview-card .lesson-header { margin-top: 0; }
+
+/* ---- Companies and data ---- */
+.admin-panel { margin-bottom: var(--sp-5); }
+.admin-panel h2 { font-size: var(--fs-lg); margin: 0 0 var(--sp-3); }
+.admin-panel .admin__title-row h2 { margin: 0; }
+
+.dataset-line { font-size: var(--fs-sm); margin: 0 0 var(--sp-2); }
+
+.admin-details { margin: var(--sp-3) 0; }
+.admin-details summary { cursor: pointer; font-weight: 600; margin-bottom: var(--sp-2); }
+
+.upload-box {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.upload-box h3 { font-size: var(--fs-base); margin: 0 0 var(--sp-2); }
+
+.upload-check {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--radius);
+  background: var(--grey-50);
+  border: 1px solid var(--color-border);
+}
+
+.upload-errors {
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 0 0 var(--sp-3);
+  padding-left: 1.2em;
+  font-size: var(--fs-sm);
+}
+
+.upload-delete { margin: var(--sp-4) 0 0; }
+
+@media (max-width: 600px) {
+  .form-row--2 { grid-template-columns: 1fr; }
+  .term-row { grid-template-columns: 1fr auto; }
+  .term-row input:nth-child(2) { grid-column: 1; }
+}
