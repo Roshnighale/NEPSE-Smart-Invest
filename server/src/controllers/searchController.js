@@ -7,6 +7,7 @@ const GlossaryTerm = require('../models/GlossaryTerm');
 const Company = require('../models/Company');
 const ApiError = require('../utils/ApiError');
 const { lessonPath } = require('../services/learningService');
+const { visibleCompanyFilter } = require('../services/marketService');
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -20,7 +21,7 @@ async function search(req, res) {
   const pattern = new RegExp(`\\b${escapeRegex(q)}`, 'i');
 
   const [companies, categories, lessons, terms] = await Promise.all([
-    Company.find({ isActive: true, $or: [{ symbol: new RegExp(`^${escapeRegex(q)}`, 'i') }, { name: pattern }] })
+    Company.find(await visibleCompanyFilter({ $or: [{ symbol: new RegExp(`^${escapeRegex(q)}`, 'i') }, { name: pattern }] }))
       .sort({ symbol: 1 })
       .limit(10)
       .select('symbol name sector isSample')

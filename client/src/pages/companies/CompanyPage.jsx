@@ -84,8 +84,8 @@ export default function CompanyPage() {
         {!quote ? (
           <EmptyState
             icon="chart"
-            title="No price data imported yet"
-            text="This is a real NEPSE-listed company, but its historical prices have not been added to the educational dataset. An administrator can import a CSV of daily prices (Date, Open, High, Low, Close, Volume)."
+            title="Price data is not available"
+            text="This company has no stored historical prices, so it is not shown in the explorer."
             action={
               <Link to="/companies" className="btn btn--primary">
                 Back to the explorer

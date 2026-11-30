@@ -84,7 +84,7 @@ All prices come from stored historical datasets. "Latest" means the last day sto
 
 | Method | Path | Access | Query | Success |
 |---|---|---|---|---|
-| GET | `/companies` | Public | `q` (name or symbol), `sector` | 200 `{ count, companies: [{ symbol, name, sector, isSample, hasPrices, quote }], datasets }` |
+| GET | `/companies` | Public | `q` (name or symbol), `sector` | 200 `{ count, companies: [{ symbol, name, sector, isSample, hasPrices, quote }], datasets }` — only active companies **with stored price data**; the same rule applies to `/companies/sectors`, `/companies/:symbol` (404 otherwise), `/companies/compare`, site search and adding to the watchlist |
 | GET | `/companies/sectors` | Public | — | 200 `{ sectors: [{ name, count }] }` |
 | GET | `/companies/:symbol` | Public | — | 200 `{ company, quote, stats, financials, datasets }` (`quote`/`stats` are `null` when no prices are imported) |
 | GET | `/companies/:symbol/prices` | Public | `range` = `1M, 3M, 6M, 1Y, 2Y, ALL` | 200 `{ symbol, range, count, prices: [{ date, open, high, low, close, volume }] }` oldest first |

@@ -4,7 +4,7 @@
 const Company = require('../models/Company');
 const FinancialReport = require('../models/FinancialReport');
 const ApiError = require('../utils/ApiError');
-const { latestQuotes, companyStats, priceSeries, datasetInfo, RANGES } = require('../services/marketService');
+const { latestQuotes, companyStats, priceSeries, datasetInfo, visibleCompanyFilter, RANGES } = require('../services/marketService');
 const { allRatios } = require('../utils/ratios');
 
 const round2 = (n) => (n === null ? null : Math.round(n * 100) / 100);
@@ -20,15 +20,16 @@ const publicCompany = (c) => ({
   isSample: c.isSample,
 });
 
+// Only companies with stored price data are shown (see visibleCompanyFilter).
 async function findCompany(symbol) {
-  const company = await Company.findOne({ symbol: String(symbol).toUpperCase(), isActive: true }).lean();
+  const company = await Company.findOne(await visibleCompanyFilter({ symbol: String(symbol).toUpperCase() })).lean();
   if (!company) throw new ApiError(404, `Company "${symbol}" not found`);
   return company;
 }
 
 // GET /api/companies?q=&sector=
 async function listCompanies(req, res) {
-  const filter = { isActive: true };
+  const filter = await visibleCompanyFilter();
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 50) : '';
   const sector = typeof req.query.sector === 'string' ? req.query.sector : '';
   if (q) {
@@ -57,7 +58,7 @@ async function listCompanies(req, res) {
 
 // GET /api/companies/sectors
 async function listSectors(req, res) {
-  const counts = await Company.aggregate([{ $match: { isActive: true } }, { $group: { _id: '$sector', count: { $sum: 1 } } }]);
+  const counts = await Company.aggregate([{ $match: await visibleCompanyFilter() }, { $group: { _id: '$sector', count: { $sum: 1 } } }]);
   const byName = Object.fromEntries(counts.map((c) => [c._id, c.count]));
   res.json({ success: true, sectors: Company.SECTORS.map((name) => ({ name, count: byName[name] || 0 })).filter((s) => s.count > 0) });
 }
@@ -110,7 +111,7 @@ async function compareCompanies(req, res) {
   const range = String(req.query.range || '1Y').toUpperCase();
   if (!(range in RANGES)) throw new ApiError(400, `Range must be one of: ${Object.keys(RANGES).join(', ')}`);
 
-  const companies = await Company.find({ symbol: { $in: symbols }, isActive: true }).lean();
+  const companies = await Company.find(await visibleCompanyFilter({ symbol: { $in: symbols } })).lean();
   const missing = symbols.filter((s) => !companies.some((c) => c.symbol === s));
   if (missing.length) throw new ApiError(404, `Company not found: ${missing.join(', ')}`);
 

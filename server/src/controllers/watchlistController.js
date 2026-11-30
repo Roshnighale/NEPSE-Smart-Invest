@@ -6,7 +6,7 @@ const WatchlistItem = require('../models/WatchlistItem');
 const Company = require('../models/Company');
 const PriceHistory = require('../models/PriceHistory');
 const ApiError = require('../utils/ApiError');
-const { latestQuotes } = require('../services/marketService');
+const { latestQuotes, visibleCompanyFilter } = require('../services/marketService');
 const { logActivity } = require('../models/ActivityLog');
 
 const MAX_ITEMS = 50;
@@ -51,7 +51,9 @@ async function list(req, res) {
 
 // POST /api/watchlist  { symbol, note? }
 async function add(req, res) {
-  const company = await findCompany(req.body.symbol);
+  // Only companies with stored price data can be added (see visibleCompanyFilter).
+  const company = await Company.findOne(await visibleCompanyFilter({ symbol: String(req.body.symbol).toUpperCase() })).lean();
+  if (!company) throw new ApiError(404, `Company "${req.body.symbol}" not found`);
   if (await WatchlistItem.exists({ user: req.user._id, company: company._id })) {
     throw new ApiError(409, `${company.symbol} is already on your watchlist`);
   }

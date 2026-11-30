@@ -155,7 +155,7 @@ export default function WatchlistPage() {
                       </td>
                       {i.price === null ? (
                         <td colSpan={3} className="num text-muted">
-                          No price data imported yet
+                          Price data not available
                         </td>
                       ) : (
                         <>

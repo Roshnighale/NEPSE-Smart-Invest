@@ -27,7 +27,6 @@ export default function CompaniesPage() {
   const sector = params.get('sector') || '';
   const [input, setInput] = useState(q);
   const [sort, setSort] = useState('symbol');
-  const [onlyWithPrices, setOnlyWithPrices] = useState(false);
   const [sectors, setSectors] = useState([]);
   const [state, setState] = useState({ status: 'loading', companies: [], datasets: [], error: '' });
 
@@ -66,9 +65,9 @@ export default function CompaniesPage() {
   }
 
   const rows = useMemo(() => {
-    const list = onlyWithPrices ? state.companies.filter((c) => c.hasPrices) : state.companies;
-    return [...list].sort(SORTS[sort]);
-  }, [state.companies, sort, onlyWithPrices]);
+    // The API lists only companies with stored price data.
+    return [...state.companies].sort(SORTS[sort]);
+  }, [state.companies, sort]);
 
   const lastDate = state.companies.find((c) => c.quote)?.quote.date;
 
@@ -117,10 +116,6 @@ export default function CompaniesPage() {
               <option value="price">Sort: Highest price</option>
               <option value="volume">Sort: Highest volume</option>
             </select>
-          </label>
-          <label className="checkbox">
-            <input type="checkbox" checked={onlyWithPrices} onChange={(e) => setOnlyWithPrices(e.target.checked)} />
-            <span>Only companies with price data</span>
           </label>
         </div>
 
@@ -192,19 +187,11 @@ export default function CompaniesPage() {
                         {c.name} {c.isSample && <SampleBadge />}
                       </td>
                       <td className="text-muted">{c.sector}</td>
-                      {c.quote ? (
-                        <>
-                          <td className="num">{formatNumber(c.quote.close, 1)}</td>
-                          <td className="num">
-                            <PriceChange change={c.quote.change} changePct={c.quote.changePct} showAmount={false} />
-                          </td>
-                          <td className="num">{formatNumber(c.quote.volume)}</td>
-                        </>
-                      ) : (
-                        <td colSpan={3} className="num text-muted">
-                          No price data imported yet
-                        </td>
-                      )}
+                      <td className="num">{formatNumber(c.quote.close, 1)}</td>
+                      <td className="num">
+                        <PriceChange change={c.quote.change} changePct={c.quote.changePct} showAmount={false} />
+                      </td>
+                      <td className="num">{formatNumber(c.quote.volume)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -5,6 +5,16 @@
 const PriceHistory = require('../models/PriceHistory');
 const Dataset = require('../models/Dataset');
 
+/**
+ * Filter for companies shown to users: active AND with at least one stored
+ * price. Companies without data (e.g. real NEPSE profiles whose prices have not
+ * been imported yet) stay hidden until an administrator uploads their prices.
+ */
+async function visibleCompanyFilter(extra = {}) {
+  const withPrices = await PriceHistory.distinct('company');
+  return { ...extra, isActive: true, _id: { $in: withPrices } };
+}
+
 const round = (n, d = 2) => (n === null || n === undefined || !Number.isFinite(n) ? null : Math.round(n * 10 ** d) / 10 ** d);
 
 /**
@@ -120,4 +130,4 @@ async function datasetInfo(ids) {
   }));
 }
 
-module.exports = { latestQuotes, companyStats, priceSeries, datasetInfo, RANGES, round };
+module.exports = { latestQuotes, companyStats, priceSeries, datasetInfo, visibleCompanyFilter, RANGES, round };

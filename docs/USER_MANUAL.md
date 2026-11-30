@@ -37,7 +37,7 @@ Learning pages, company pages, analysis, the glossary and calculators work **wit
 
 ### 1.4 Companies and market data
 
-- **Companies** lists every company with sector filters and a search box. **Sample** badges mark fictional companies; real NEPSE companies show "No price data imported yet" until an administrator loads real historical prices.
+- **Companies** lists every company that has stored price data, with sector filters and a search box. **Sample** badges mark fictional companies. Real NEPSE companies appear automatically once an administrator has loaded their historical prices; until then they are not shown anywhere on the public site.
 - A company page shows the price chart (choose 1M, 3M, 6M, 1Y, 2Y or All), statistics, a daily price table and financial figures.
 - The yellow/blue notice on each page states the **dataset source, the dates covered and when it was updated**. "Latest price" means the last day in the dataset.
 - **Compare Companies** puts 2 to 4 companies on one chart, rebased to 100 so their performance can be compared fairly.

@@ -111,16 +111,14 @@ describe('Watchlist', () => {
     assert.equal((await request(app).get('/api/watchlist').set(auth)).body.count, 0);
   });
 
-  test('rejects duplicates, unknown companies and long notes; profile-only companies are allowed', async () => {
+  test('rejects duplicates, unknown companies, companies without price data and long notes', async () => {
     const auth = await newUser();
     await request(app).post('/api/watchlist').set(auth).send({ symbol: 'ECBL' });
     assert.equal((await request(app).post('/api/watchlist').set(auth).send({ symbol: 'ECBL' })).status, 409);
     assert.equal((await request(app).post('/api/watchlist').set(auth).send({ symbol: 'NOPE' })).status, 404);
     assert.equal((await request(app).post('/api/watchlist').set(auth).send({ symbol: 'HHL', note: 'x'.repeat(201) })).status, 400);
-    const real = await request(app).post('/api/watchlist').set(auth).send({ symbol: 'NABIL' });
-    assert.equal(real.status, 201);
-    const nabil = (await request(app).get('/api/watchlist').set(auth)).body.items.find((i) => i.symbol === 'NABIL');
-    assert.equal(nabil.price, null); // no price data yet
+    const noPrices = await request(app).post('/api/watchlist').set(auth).send({ symbol: 'NABIL' });
+    assert.equal(noPrices.status, 404); // real profile without price data is not offered to users
   });
 
   test('simultaneous adds of the same company create only one item', async () => {

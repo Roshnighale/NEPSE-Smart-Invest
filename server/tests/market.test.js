@@ -79,8 +79,16 @@ describe('Importer', () => {
     assert.equal(ds.isSample, false);
     assert.equal(ds.coverageTo.toISOString().slice(0, 10), '2026-11-02');
 
-    // Clean up so later tests see NABIL as "profile only"
+    // A company becomes visible as soon as it has prices…
+    assert.equal((await request(app).get('/api/companies/NABIL')).status, 200);
+    assert.ok((await request(app).get('/api/companies?q=nabil')).body.companies.some((c) => c.symbol === 'NABIL'));
+
+    // …and is hidden again without them (profile page, list, search, compare).
     await PriceHistory.deleteMany({ company: nabil._id });
+    assert.equal((await request(app).get('/api/companies/NABIL')).status, 404);
+    assert.equal((await request(app).get('/api/companies?q=nabil')).body.count, 0);
+    assert.equal((await request(app).get('/api/search?q=nabil')).body.companies.length, 0);
+    assert.equal((await request(app).get('/api/companies/compare?symbols=ECBL,NABIL')).status, 404);
   });
 
   test('refuses unknown companies', async () => {
@@ -89,7 +97,7 @@ describe('Importer', () => {
 });
 
 describe('GET /api/companies', () => {
-  test('lists sample companies with latest quote and real profiles without prices', async () => {
+  test('lists only companies that have price data (profiles without prices are hidden)', async () => {
     const res = await request(app).get('/api/companies');
     assert.equal(res.status, 200);
     const ecbl = res.body.companies.find((c) => c.symbol === 'ECBL');
@@ -97,9 +105,9 @@ describe('GET /api/companies', () => {
     assert.equal(ecbl.quote.close, 500);
     assert.equal(typeof ecbl.quote.changePct, 'number');
 
-    const nabil = res.body.companies.find((c) => c.symbol === 'NABIL');
-    assert.equal(nabil.hasPrices, false);
-    assert.equal(nabil.quote, null);
+    assert.equal(res.body.companies.find((c) => c.symbol === 'NABIL'), undefined); // real profile, no prices
+    assert.ok(res.body.companies.every((c) => c.hasPrices && c.quote));
+    assert.equal(res.body.count, 12);
 
     assert.ok(res.body.datasets.some((d) => d.isSample));
   });
@@ -119,7 +127,7 @@ describe('GET /api/companies', () => {
   test('lists sectors with counts', async () => {
     const res = await request(app).get('/api/companies/sectors');
     const hydro = res.body.sectors.find((s) => s.name === 'Hydropower');
-    assert.equal(hydro.count, 4); // HHL, SHPL, UPPER, CHCL
+    assert.equal(hydro.count, 2); // HHL, SHPL — UPPER and CHCL have no prices, so they are not counted
   });
 });
 
@@ -135,11 +143,9 @@ describe('GET /api/companies/:symbol', () => {
     assert.ok(res.body.datasets.every((d) => d.isSample));
   });
 
-  test('profile-only company has no quote or stats', async () => {
+  test('a company without price data is not shown (404)', async () => {
     const res = await request(app).get('/api/companies/UPPER');
-    assert.equal(res.status, 200);
-    assert.equal(res.body.quote, null);
-    assert.equal(res.body.stats, null);
+    assert.equal(res.status, 404);
   });
 
   test('404 and 400 for bad symbols', async () => {
@@ -200,6 +206,6 @@ describe('Company search', () => {
     const res = await request(app).get('/api/search?q=hydro');
     const symbols = res.body.companies.map((c) => c.symbol);
     assert.ok(symbols.includes('HHL'));
-    assert.ok(symbols.includes('UPPER'));
+    assert.ok(!symbols.includes('UPPER')); // real profile without prices is hidden
   });
 });
