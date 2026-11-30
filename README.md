@@ -11,7 +11,8 @@ BIT Final-Year Project · MERN Stack (MongoDB, Express.js, React.js, Node.js)
 
 ```
 nepse smart/
-├── client/                React frontend (Vite)
+├── render.yaml            Render blueprint for the API (deployment)
+├── client/                React frontend (Vite) — client/vercel.json: Vercel routing and security headers
 │   └── src/
 │       ├── api/           axios.js (shared client + token), authApi, dashboardApi, learnApi, marketApi, tradingApi, adminApi
 │       ├── components/
@@ -47,7 +48,7 @@ nepse smart/
 │   │   ├── server.js      starts the API (MongoDB Atlas)
 │   │   └── devMemoryServer.js  starts the API with a local dev database
 │   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental, fees, trading, portfolio, calculators, admin, adminContent, robustness tests
-└── docs/                  PHASE1_PLAN.md, API.md, DATA_IMPORT.md, SECURITY_REVIEW.md
+└── docs/                  PHASE1_PLAN.md, API.md, DATA_IMPORT.md, SECURITY_REVIEW.md, DEPLOYMENT.md
 ```
 
 ## Requirements
@@ -122,6 +123,10 @@ Open http://localhost:5173.
 
 API endpoints are documented in [docs/API.md](docs/API.md).
 
+## Deployment
+
+The project deploys for free: website on **Vercel**, API on **Render**, database on **MongoDB Atlas**. The configuration files (`render.yaml`, `client/vercel.json`) are ready; follow the step-by-step guide in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Run the security checklist in [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) before sharing the link.
+
 ## Development progress
 
 | Phase | Module | Status |
@@ -137,7 +142,7 @@ API endpoints are documented in [docs/API.md](docs/API.md).
 | 9 | Virtual trading engine (atomic orders, fees, transaction history) | ✅ Done |
 | 10 | Portfolio (performance, allocation, reset), watchlist, trading journal | ✅ Done |
 | 11 | Calculators and admin panel | ✅ Done (calculators, announcements, admin dashboard, users, activity log, lesson editor with live preview, company/price CSV/financials management) |
-| 12 | Testing, security review, deployment, documentation | 🔶 Part A done (security review: docs/SECURITY_REVIEW.md); part B next (deployment) |
+| 12 | Testing, security review, deployment, documentation | 🔶 Part A done (security review); part B done (deployment config + guide: docs/DEPLOYMENT.md); part C next (final documentation) |
 
 Pages that are not built yet show an honest **"Under development — planned for Phase N"** screen (`client/src/routes/plannedPages.js`).
 

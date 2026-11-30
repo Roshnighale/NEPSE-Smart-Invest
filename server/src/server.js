@@ -19,6 +19,19 @@ async function start(mongoUri = env.mongoUri) {
     console.log(`[server] API running at http://localhost:${env.port}/api (${env.nodeEnv})`);
   });
 
+  // Render (and most hosts) send SIGTERM before stopping or redeploying the
+  // service: finish open requests and close the database connection cleanly.
+  const shutdown = (signal) => {
+    console.log(`[server] ${signal} received — shutting down`);
+    server.close(async () => {
+      await require('mongoose').disconnect();
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10000).unref(); // do not hang forever
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+
   process.on('unhandledRejection', (err) => {
     console.error('[server] Unhandled promise rejection:', err);
     server.close(() => process.exit(1));

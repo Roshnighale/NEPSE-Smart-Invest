@@ -9,7 +9,9 @@ export const TOKEN_KEY = 'nsi_token';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-  timeout: 15000,
+  // 60 s: the free Render plan puts the API to sleep when unused, and the first
+  // request after that can take up to about a minute while it wakes up.
+  timeout: 60000,
 });
 
 api.interceptors.request.use((config) => {
@@ -36,7 +38,7 @@ api.interceptors.response.use(
 /** Turn any Axios error into a friendly message for the user. */
 export function getErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
   if (error.response?.data?.message) return error.response.data.message;
-  if (error.code === 'ECONNABORTED') return 'The server took too long to respond. Please try again.';
+  if (error.code === 'ECONNABORTED') return 'The server took too long to respond. If the site has not been used for a while it may be waking up — please try again in a moment.';
   if (error.request && !error.response) return 'Cannot reach the server. Check that the backend is running.';
   return fallback;
 }
