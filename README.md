@@ -5,6 +5,31 @@ BIT Final-Year Project · MERN Stack (MongoDB, Express.js, React.js, Node.js)
 
 > Educational platform only. Uses stored historical datasets, not live NEPSE data. Virtual trading uses simulated money. Not financial advice.
 
+## Features
+
+- **Learning** — 33 W3Schools-style lessons in 5 categories (stock market basics → risk management), progress tracking, a 116-term glossary and site search
+- **Company explorer** — NEPSE sectors, historical price charts and tables, financial figures, company comparison; every number shows its data source and dates
+- **Technical analysis** — SMA, EMA, RSI, MACD and Bollinger Bands with adjustable periods and plain-language explanations
+- **Fundamental analysis** — EPS, P/E, ROE, ROA, book value, P/B, dividend yield and payout ratio with formulas and sector comparison
+- **Virtual trading** — NPR 1,00,000 of virtual cash, NEPSE-style brokerage, SEBON fee, DP charge and capital gains tax, atomic orders that can never overspend or oversell
+- **Portfolio, watchlist and trading journal** — profit/loss, sector allocation and value-over-time charts
+- **Investment calculators** — fees, profit/loss with break-even price, affordable quantity, percentage return
+- **Admin panel** — users, announcements, activity log, lesson editor with live preview, companies, CSV price upload and financial figures
+- **Security** — bcrypt, JWT, role-based access, ownership checks, input validation, rate limits, security headers ([review](docs/SECURITY_REVIEW.md))
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [docs/PHASE1_PLAN.md](docs/PHASE1_PLAN.md) | Requirements from the proposal and the development plan |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, folders, data model, key designs, request flows |
+| [docs/API.md](docs/API.md) | Every API endpoint with request and response |
+| [docs/USER_MANUAL.md](docs/USER_MANUAL.md) | How to use the website as a learner and as an administrator |
+| [docs/DATA_IMPORT.md](docs/DATA_IMPORT.md) | Loading real historical prices; sample data |
+| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | Automated tests (248), calculation checks, manual checks, UAT form |
+| [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) | Security controls, fixes, accepted risks, deployment checklist |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Step-by-step deployment to Vercel, Render and MongoDB Atlas |
+
 ---
 
 ## Project structure
@@ -48,7 +73,7 @@ nepse smart/
 │   │   ├── server.js      starts the API (MongoDB Atlas)
 │   │   └── devMemoryServer.js  starts the API with a local dev database
 │   └── tests/             auth, dashboard, learn, market, indicators, technical, ratios, fundamental, fees, trading, portfolio, calculators, admin, adminContent, robustness tests
-└── docs/                  PHASE1_PLAN.md, API.md, DATA_IMPORT.md, SECURITY_REVIEW.md, DEPLOYMENT.md
+└── docs/                  PHASE1_PLAN.md, ARCHITECTURE.md, API.md, USER_MANUAL.md, DATA_IMPORT.md, TEST_REPORT.md, SECURITY_REVIEW.md, DEPLOYMENT.md
 ```
 
 ## Requirements
@@ -142,7 +167,7 @@ The project deploys for free: website on **Vercel**, API on **Render**, database
 | 9 | Virtual trading engine (atomic orders, fees, transaction history) | ✅ Done |
 | 10 | Portfolio (performance, allocation, reset), watchlist, trading journal | ✅ Done |
 | 11 | Calculators and admin panel | ✅ Done (calculators, announcements, admin dashboard, users, activity log, lesson editor with live preview, company/price CSV/financials management) |
-| 12 | Testing, security review, deployment, documentation | 🔶 Part A done (security review); part B done (deployment config + guide: docs/DEPLOYMENT.md); part C next (final documentation) |
+| 12 | Testing, security review, deployment, documentation | ✅ Done (248 tests, security review, deployment config and guide, architecture, user manual, test report). Still to do by the student: deploy with your own accounts, run the UAT in docs/TEST_REPORT.md |
 
 Pages that are not built yet show an honest **"Under development — planned for Phase N"** screen (`client/src/routes/plannedPages.js`).
 
