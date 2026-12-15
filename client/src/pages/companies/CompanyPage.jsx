@@ -67,7 +67,7 @@ export default function CompanyPage() {
       />
       <div className="container page company">
         <div className="company__headline">
-          <div>
+          <div className="company__tags">
             <span className="company__symbol">{company.symbol}</span>
             <span className="badge">{company.sector}</span> {company.isSample && <SampleBadge />}
             <WatchButton symbol={company.symbol} />

@@ -3,21 +3,25 @@
  * recent trading day (NOT live market data).
  */
 const Company = require('../models/Company');
-const PriceHistory = require('../models/PriceHistory');
-const { latestQuotes, datasetInfo, round } = require('../services/marketService');
+const { latestQuotes, datasetInfo, visibleCompanyFilter, round } = require('../services/marketService');
 
 // GET /api/market/summary
 async function getSummary(req, res) {
-  const lastRow = await PriceHistory.findOne().sort({ date: -1 }).select('date').lean();
-  if (!lastRow) return res.json({ success: true, available: false });
-
-  const companies = await Company.find({ isActive: true }).select('symbol name sector isSample').lean();
+  const companies = await Company.find(await visibleCompanyFilter()).select('symbol name sector isSample').lean();
   const quotes = await latestQuotes(companies.map((c) => c._id));
+  if (quotes.size === 0) return res.json({ success: true, available: false });
 
-  // Only companies that traded on the latest day in the data
+  // Snapshot day = the trading day on which MOST companies have their latest
+  // price (newest day if tied). Different datasets can end on different days
+  // (e.g. real prices uploaded later than the sample data); using simply the
+  // newest date would let one company replace the whole summary.
+  const perDay = new Map();
+  for (const q of quotes.values()) perDay.set(q.date.getTime(), (perDay.get(q.date.getTime()) || 0) + 1);
+  const [snapshotTime] = [...perDay.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0];
+
   const rows = companies
     .map((c) => ({ company: c, quote: quotes.get(c._id.toString()) }))
-    .filter((r) => r.quote && r.quote.date.getTime() === lastRow.date.getTime() && r.quote.changePct !== null)
+    .filter((r) => r.quote && r.quote.date.getTime() === snapshotTime && r.quote.changePct !== null)
     .map(({ company, quote }) => ({
       symbol: company.symbol,
       name: company.name,
@@ -37,7 +41,8 @@ async function getSummary(req, res) {
   res.json({
     success: true,
     available: true,
-    date: lastRow.date,
+    date: new Date(snapshotTime),
+    companiesOnOtherDays: quotes.size - [...quotes.values()].filter((q) => q.date.getTime() === snapshotTime).length,
     companiesTraded: rows.length,
     advancing: rows.filter((r) => r.changePct > 0).length,
     declining: rows.filter((r) => r.changePct < 0).length,

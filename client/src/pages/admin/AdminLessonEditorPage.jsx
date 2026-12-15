@@ -175,7 +175,26 @@ export default function AdminLessonEditorPage() {
       e.returnValue = '';
     };
     window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
+
+    // Also ask before following any link inside the site (admin sidebar, top
+    // menu, footer…). Runs in the capture phase, before React Router's <Link>
+    // handles the click; preventDefault stops the navigation.
+    const guardLinks = (e) => {
+      const link = e.target.closest?.('a[href]');
+      if (!link || link.target === '_blank' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
+      if (!window.confirm('You have unsaved changes. Leave without saving?')) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    document.addEventListener('click', guardLinks, true);
+
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      document.removeEventListener('click', guardLinks, true);
+    };
   }, [dirty]);
 
   const set = (changes) => setForm((f) => ({ ...f, ...changes }));

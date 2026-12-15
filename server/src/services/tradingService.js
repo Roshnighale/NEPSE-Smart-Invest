@@ -43,32 +43,44 @@ async function getOrCreatePortfolio(userId) {
   }
 }
 
-async function findTradableCompany(symbol) {
-  const company = await Company.findOne({ symbol: String(symbol).toUpperCase(), isActive: true }).lean();
-  if (!company) throw new ApiError(404, `Company "${symbol}" not found`);
+/**
+ * Company + latest stored price for an order.
+ * Active companies can be bought and sold. A company an administrator made
+ * INACTIVE is hidden, but a user who still holds its shares may sell them
+ * (otherwise the shares would be stuck in the portfolio forever) — canBuy is false.
+ */
+async function findTradableCompany(symbol, userId) {
+  const company = await Company.findOne({ symbol: String(symbol).toUpperCase() }).lean();
+  const holdsInactive =
+    company && !company.isActive && userId && (await Holding.exists({ user: userId, company: company._id, quantity: { $gt: 0 } }));
+  if (!company || (!company.isActive && !holdsInactive)) throw new ApiError(404, `Company "${symbol}" not found`);
   const last = await PriceHistory.findOne({ company: company._id }).sort({ date: -1 }).select('close date').lean();
-  if (!last) throw new ApiError(422, `${company.symbol} has no price data in the dataset, so it cannot be traded yet`);
-  return { company, price: last.close, priceDate: last.date };
+  // Companies without price data are hidden from users everywhere, so answer "not found" here too.
+  if (!last) throw new ApiError(404, `Company "${symbol}" not found`);
+  return { company, price: last.close, priceDate: last.date, canBuy: company.isActive };
 }
+
+const noLongerListed = (symbol) => `${symbol} is no longer available to buy. You can still sell the shares you hold.`;
 
 const holdingDaysOf = (holding, now = new Date()) => Math.floor((now - holding.firstBoughtAt) / DAY_MS);
 
 /** Company, latest price, portfolio and current holding for one user + symbol. */
 async function loadContext(userId, symbol) {
-  const { company, price, priceDate } = await findTradableCompany(symbol);
+  const { company, price, priceDate, canBuy } = await findTradableCompany(symbol, userId);
   const portfolio = await getOrCreatePortfolio(userId);
   const holding = await Holding.findOne({ portfolio: portfolio._id, company: company._id }).lean();
-  return { company, price, priceDate, portfolio, holding };
+  return { company, price, priceDate, canBuy, portfolio, holding };
 }
 
 /** Everything the Trade page needs about one company for this user. */
 async function getQuote(userId, symbol, ctx) {
-  const { company, price, priceDate, portfolio, holding } = ctx || (await loadContext(userId, symbol));
+  const { company, price, priceDate, canBuy, portfolio, holding } = ctx || (await loadContext(userId, symbol));
   const quotes = await latestQuotes([company._id]);
   const q = quotes.get(company._id.toString());
 
   return {
     company: { symbol: company.symbol, name: company.name, sector: company.sector, isSample: company.isSample },
+    canBuy,
     price,
     priceDate,
     change: q?.change ?? null,
@@ -77,7 +89,7 @@ async function getQuote(userId, symbol, ctx) {
     position: holding
       ? { quantity: holding.quantity, averageCost: money(holding.totalCost / holding.quantity), totalCost: money(holding.totalCost) }
       : { quantity: 0, averageCost: 0, totalCost: 0 },
-    maxBuyQuantity: maxAffordableQuantity(portfolio.cashBalance, price, undefined, config.maxQuantity),
+    maxBuyQuantity: canBuy ? maxAffordableQuantity(portfolio.cashBalance, price, undefined, config.maxQuantity) : 0,
   };
 }
 
@@ -89,7 +101,9 @@ async function previewOrder(userId, { symbol, type, quantity }) {
 
   if (type === 'BUY') {
     const cost = buyCost(quantity, quote.price);
-    if (cost.total > quote.cash) {
+    if (!quote.canBuy) {
+      errors.push(noLongerListed(quote.company.symbol));
+    } else if (cost.total > quote.cash) {
       errors.push(`Not enough virtual cash: this order needs NPR ${npr(cost.total)} but you have NPR ${npr(quote.cash)}. You can buy at most ${quote.maxBuyQuantity} shares.`);
     }
     return { ...quote, type, quantity, breakdown: cost, valid: errors.length === 0, errors, cashAfter: money(quote.cash - cost.total), quantityAfter: quote.position.quantity + quantity };
@@ -122,7 +136,8 @@ async function previewOrder(userId, { symbol, type, quantity }) {
 
 /** Execute a BUY or SELL atomically. Returns the saved transaction. */
 async function executeOrder(userId, { symbol, type, quantity }) {
-  const { company, price, priceDate } = await findTradableCompany(symbol);
+  const { company, price, priceDate, canBuy } = await findTradableCompany(symbol, userId);
+  if (type === 'BUY' && !canBuy) throw new ApiError(400, noLongerListed(company.symbol));
   const portfolio = await getOrCreatePortfolio(userId);
 
   const session = await mongoose.startSession();
@@ -303,7 +318,8 @@ async function listTransactions(userId, { type, symbol, page = 1, limit = 20 }) 
       .lean(),
     Transaction.countDocuments(filter),
   ]);
-  return { items, total, page, pages: Math.max(1, Math.ceil(total / limit)) };
+  // "id" like every other API response ("_id" kept for existing pages)
+  return { items: items.map((t) => ({ id: t._id.toString(), ...t })), total, page, pages: Math.max(1, Math.ceil(total / limit)) };
 }
 
 module.exports = { getOrCreatePortfolio, getQuote, previewOrder, executeOrder, getAccount, listTransactions };

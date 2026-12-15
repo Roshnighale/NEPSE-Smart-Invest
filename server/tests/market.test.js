@@ -186,6 +186,20 @@ describe('GET /api/companies/compare', () => {
   });
 });
 
+describe('CSV dates (QA fix M3)', () => {
+  test('rejects future dates and dates before NEPSE started', () => {
+    const now = new Date(Date.UTC(2026, 11, 15));
+    const csv = 'Date,Open,High,Low,Close,Volume\n2026-12-15,1,2,1,2,5\n2026-12-20,1,2,1,2,5\n2062-08-01,1,2,1,2,5\n1990-05-01,1,2,1,2,5\n';
+    const { rows, errors } = parsePriceCsv(csv, { now });
+    assert.equal(rows.length, 1); // only today is accepted
+    assert.equal(errors.length, 3);
+    assert.match(errors[0].message, /in the future/);
+    assert.match(errors[1].message, /Nepali \(BS\)/);
+    assert.match(errors[2].message, /before NEPSE started/);
+    assert.equal(errors[0].line, 3);
+  });
+});
+
 describe('GET /api/market/summary', () => {
   test('summarises the latest day in the dataset', async () => {
     const res = await request(app).get('/api/market/summary');
@@ -198,6 +212,20 @@ describe('GET /api/market/summary', () => {
       assert.ok(res.body.topGainers[i - 1].changePct >= res.body.topGainers[i].changePct);
     }
     assert.ok(res.body.datasets[0].isSample);
+  });
+
+  test('one company with a later last day does not take over the summary (QA fix M4)', async () => {
+    const csv = 'Date,Open,High,Low,Close,Volume\n2026-11-30,500,510,495,505,1000\n2026-12-01,505,515,500,512,1200\n';
+    await importPrices({ symbol: 'NABIL', csvText: csv, dataset: { key: 'real-prices-qa', name: 'QA real data', source: 'QA test', isSample: false } });
+    try {
+      const res = await request(app).get('/api/market/summary');
+      assert.equal(res.body.date.slice(0, 10), '2026-11-26'); // the day most companies share
+      assert.equal(res.body.companiesTraded, 12);
+      assert.equal(res.body.companiesOnOtherDays, 1);
+    } finally {
+      const nabil = await Company.findOne({ symbol: 'NABIL' });
+      await PriceHistory.deleteMany({ company: nabil._id });
+    }
   });
 });
 

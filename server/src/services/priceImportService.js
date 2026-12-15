@@ -45,7 +45,12 @@ function toDate(value) {
  * Parse and validate CSV text.
  * @returns {{ rows: Array, errors: Array<{line:number, message:string}> }}
  */
-function parsePriceCsv(csvText) {
+// Oldest date accepted: NEPSE started trading in 1994.
+const EARLIEST_DATE = Date.UTC(1993, 0, 1);
+
+function parsePriceCsv(csvText, { now = new Date() } = {}) {
+  // Latest date accepted: today (+1 day so Nepal time, UTC+5:45, is never rejected).
+  const latestDate = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
   let records;
   try {
     records = parse(String(csvText).replace(/^﻿/, ''), { skip_empty_lines: true, trim: true, relax_column_count: true });
@@ -77,6 +82,10 @@ function parsePriceCsv(csvText) {
     const [open, high, low, close, volume] = values;
 
     if (!date) return errors.push({ line, message: `Invalid date "${record[index.date]}" (use YYYY-MM-DD)` });
+    if (date.getTime() > latestDate) {
+      return errors.push({ line, message: `Date ${record[index.date]} is in the future. Use English (AD) dates, not Nepali (BS) dates` });
+    }
+    if (date.getTime() < EARLIEST_DATE) return errors.push({ line, message: `Date ${record[index.date]} is before NEPSE started trading (1994)` });
     if (values.some((v) => !Number.isFinite(v))) return errors.push({ line, message: 'Open, high, low, close and volume must be numbers' });
     if ([open, high, low, close].some((v) => v <= 0) || volume < 0) return errors.push({ line, message: 'Prices must be greater than 0 and volume cannot be negative' });
     if (high < Math.max(open, close, low) || low > Math.min(open, close, high)) {

@@ -120,7 +120,10 @@ export default function TradePage() {
       loadQuote();
       loadAccount();
       setPreview({ status: 'idle', data: null, error: '' });
-      setRefreshKey((k) => k + 1); // recalculate the preview with the new balance
+      // Empty the quantity: keeping the old number would immediately show a
+      // "not enough cash / shares" warning next to the success message.
+      setQuantityText('');
+      setRefreshKey((k) => k + 1);
     } catch (err) {
       const fields = getFieldErrors(err);
       setResult({ type: 'error', text: fields.quantity || getErrorMessage(err) });
@@ -197,6 +200,12 @@ export default function TradePage() {
               <span>Company</span>
               <select className="input" value={symbol} onChange={(e) => choose({ symbol: e.target.value })}>
                 <option value="">Choose a company…</option>
+                {/* A company you hold that is no longer listed can still be chosen, to sell it */}
+                {currentQuote && !currentQuote.canBuy && !companies.some((c) => c.symbol === symbol) && (
+                  <option value={symbol}>
+                    {symbol} — {currentQuote.company.name} (no longer listed — sell only)
+                  </option>
+                )}
                 {companies.map((c) => (
                   <option key={c.symbol} value={c.symbol}>
                     {c.symbol} — {c.name}
@@ -245,6 +254,12 @@ export default function TradePage() {
             </div>
 
             {!symbol && <p className="text-muted">Choose a company to see its price and a cost preview.</p>}
+            {symbol && quantityText === '' && <p className="text-muted">Enter how many shares to see the cost preview.</p>}
+            {currentQuote && !currentQuote.canBuy && (
+              <Alert type="info">
+                <p>{currentQuote.company.symbol} is no longer listed on this platform. You can still sell the shares you hold.</p>
+              </Alert>
+            )}
 
             {/* ---------- Preview ---------- */}
             {symbol && quantityValid && !p && preview.status !== 'error' && <Loader text="Calculating…" />}

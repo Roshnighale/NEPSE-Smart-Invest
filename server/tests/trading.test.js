@@ -194,7 +194,7 @@ describe('Simultaneous orders (race conditions)', () => {
 });
 
 describe('Validation and privacy', () => {
-  test('rejects invalid quantities, types and unknown or price-less companies', async () => {
+  test('rejects invalid quantities, types and unknown or hidden (price-less) companies', async () => {
     const auth = await newUser();
     for (const quantity of [0, -5, 2.5, 'abc', 100001]) {
       assert.equal((await order(auth, { symbol: 'ECBL', type: 'BUY', quantity })).status, 400, `quantity ${quantity}`);
@@ -202,7 +202,7 @@ describe('Validation and privacy', () => {
     assert.equal((await order(auth, { symbol: 'ECBL', type: 'HOLD', quantity: 1 })).status, 400);
     assert.equal((await order(auth, { symbol: 'NOPE', type: 'BUY', quantity: 1 })).status, 404);
     const noPrice = await order(auth, { symbol: 'NABIL', type: 'BUY', quantity: 1 });
-    assert.equal(noPrice.status, 422);
+    assert.equal(noPrice.status, 404); // hidden: no price data
   });
 
   test('blocks NoSQL-injection style symbols', async () => {
@@ -276,3 +276,47 @@ describe('Preview and history', () => {
   });
 });
 
+
+describe('Transaction history format (QA fix L4)', () => {
+  test('each transaction has an "id"', async () => {
+    const auth = await newUser();
+    await order(auth, { symbol: 'ECBL', type: 'BUY', quantity: 1 });
+    const res = await request(app).get('/api/trading/transactions').set(auth);
+    assert.match(res.body.items[0].id, /^[a-f0-9]{24}$/);
+  });
+});
+
+describe('Companies made inactive by an administrator (QA fix H2)', () => {
+  const Company = require('../src/models/Company');
+  const setActive = (isActive) => Company.updateOne({ symbol: 'KTCL' }, { isActive });
+
+  test('a holder can still sell, but nobody can buy, and non-holders get 404', async () => {
+    const holder = await newUser();
+    const other = await newUser();
+    assert.equal((await order(holder, { symbol: 'KTCL', type: 'BUY', quantity: 20 })).status, 201);
+    await setActive(false);
+    try {
+      const quote = await request(app).get('/api/trading/quote/KTCL').set(holder);
+      assert.equal(quote.status, 200);
+      assert.equal(quote.body.quote.canBuy, false);
+      assert.equal(quote.body.quote.maxBuyQuantity, 0);
+
+      const buyPreview = await request(app).post('/api/trading/preview').set(holder).send({ symbol: 'KTCL', type: 'BUY', quantity: 1 });
+      assert.equal(buyPreview.body.preview.valid, false);
+      assert.match(buyPreview.body.preview.errors[0], /no longer available to buy/);
+
+      const buy = await order(holder, { symbol: 'KTCL', type: 'BUY', quantity: 1 });
+      assert.equal(buy.status, 400);
+
+      const sell = await order(holder, { symbol: 'KTCL', type: 'SELL', quantity: 20 });
+      assert.equal(sell.status, 201, JSON.stringify(sell.body));
+
+      // Now that the holder sold everything, the inactive company is hidden from them too.
+      assert.equal((await request(app).get('/api/trading/quote/KTCL').set(holder)).status, 404);
+      assert.equal((await request(app).get('/api/trading/quote/KTCL').set(other)).status, 404);
+      assert.equal((await order(other, { symbol: 'KTCL', type: 'SELL', quantity: 1 })).status, 404);
+    } finally {
+      await setActive(true);
+    }
+  });
+});

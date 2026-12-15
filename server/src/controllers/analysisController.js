@@ -7,7 +7,7 @@ const ApiError = require('../utils/ApiError');
 const { buildTechnicalReport } = require('../services/technicalService');
 const { buildFundamentalReport } = require('../services/fundamentalService');
 const FinancialReport = require('../models/FinancialReport');
-const { datasetInfo, latestQuotes, RANGES } = require('../services/marketService');
+const { datasetInfo, latestQuotes, visibleCompanyFilter, RANGES } = require('../services/marketService');
 
 // Default settings — the standard values taught in the lessons
 const DEFAULTS = { smaPeriod: 20, emaPeriod: 20, rsiPeriod: 14, macdFast: 12, macdSlow: 26, macdSignal: 9, bbPeriod: 20, bbStdDev: 2 };
@@ -24,7 +24,7 @@ async function technical(req, res) {
   }
   if (settings.macdFast >= settings.macdSlow) throw new ApiError(400, 'MACD fast period must be smaller than the slow period');
 
-  const company = await Company.findOne({ symbol, isActive: true }).lean();
+  const company = await Company.findOne(await visibleCompanyFilter({ symbol })).lean(); // hidden without price data
   if (!company) throw new ApiError(404, `Company "${symbol}" not found`);
 
   const rows = await PriceHistory.find({ company: company._id }).sort({ date: 1 }).select('date close dataset').lean();
@@ -46,7 +46,7 @@ async function technical(req, res) {
 // GET /api/analysis/fundamental/:symbol
 async function fundamental(req, res) {
   const symbol = req.params.symbol.toUpperCase();
-  const company = await Company.findOne({ symbol, isActive: true }).lean();
+  const company = await Company.findOne(await visibleCompanyFilter({ symbol })).lean(); // hidden without price data
   if (!company) throw new ApiError(404, `Company "${symbol}" not found`);
 
   const reports = await FinancialReport.find({ company: company._id, period: 'Annual' }).sort({ fiscalYear: -1 }).lean();

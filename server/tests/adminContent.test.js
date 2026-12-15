@@ -310,7 +310,7 @@ describe('Companies and market data', () => {
 
   test('a CSV larger than 100 KB is accepted on the upload route only', async () => {
     const { adminAuth } = await setup();
-    const csv = priceCsv(4000);
+    const csv = priceCsv(4000, Date.UTC(2010, 0, 1)); // 4,000 past days (future dates are rejected)
     assert.ok(csv.length > 100 * 1024);
     const res = await request(app).post('/api/admin/companies/TSTB/prices').set(adminAuth).send({ csvText: csv, dryRun: true });
     assert.equal(res.status, 200);
@@ -346,6 +346,8 @@ describe('Companies and market data', () => {
     assert.equal(await FinancialReport.countDocuments(), 1);
 
     // Fundamental analysis uses the new figures (EPS = 2,000,000 ÷ 40,000 = 50).
+    // A company is only shown to users once it has prices, so upload some first.
+    await request(app).post('/api/admin/companies/TSTB/prices').set(adminAuth).send({ csvText: priceCsv(5), source: 'Fixture' });
     const fa = (await request(app).get('/api/analysis/fundamental/TSTB')).body;
     assert.equal(fa.ratios.eps.value, 50);
 

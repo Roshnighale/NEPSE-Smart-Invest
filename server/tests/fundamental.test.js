@@ -94,11 +94,22 @@ describe('GET /api/analysis/fundamental/:symbol', () => {
     assert.equal(res.body.benchmarks.pe.count, 10); // 11 others, minus SHPL (loss)
   });
 
-  test('404 unknown company, 422 when no financial figures exist', async () => {
+  test('404 unknown or hidden company, 422 when a listed company has no financial figures', async () => {
     assert.equal((await request(app).get('/api/analysis/fundamental/NOPE')).status, 404);
-    const res = await request(app).get('/api/analysis/fundamental/NABIL');
-    assert.equal(res.status, 422);
-    assert.match(res.body.message, /No financial figures/);
+    assert.equal((await request(app).get('/api/analysis/fundamental/NABIL')).status, 404); // hidden: no prices
+
+    // Give NABIL prices (so it is listed) but no financial figures -> 422
+    const { importPrices } = require('../src/services/priceImportService');
+    const PriceHistory = require('../src/models/PriceHistory');
+    const Company = require('../src/models/Company');
+    await importPrices({ symbol: 'NABIL', csvText: 'Date,Open,High,Low,Close,Volume\n2026-11-02,500,510,495,505,1000\n', dataset: { key: 'real-prices-test', name: 'Test', source: 'Unit test', isSample: false } });
+    try {
+      const res = await request(app).get('/api/analysis/fundamental/NABIL');
+      assert.equal(res.status, 422);
+      assert.match(res.body.message, /No financial figures/);
+    } finally {
+      await PriceHistory.deleteMany({ company: (await Company.findOne({ symbol: 'NABIL' }))._id });
+    }
   });
 });
 

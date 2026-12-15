@@ -89,6 +89,9 @@
 
 .admin__stats {
   margin-bottom: var(--sp-4);
+  /* As many cards per row as fit (min 200px each): 4 on wide screens, fewer on
+     laptops next to the admin sidebar, 1 on phones — never squeezed or cut off. */
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
 
 .admin__content .alert {

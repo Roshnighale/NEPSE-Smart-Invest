@@ -26,7 +26,9 @@ BIT Final-Year Project · MERN Stack (MongoDB, Express.js, React.js, Node.js)
 | [docs/API.md](docs/API.md) | Every API endpoint with request and response |
 | [docs/USER_MANUAL.md](docs/USER_MANUAL.md) | How to use the website as a learner and as an administrator |
 | [docs/DATA_IMPORT.md](docs/DATA_IMPORT.md) | Loading real historical prices; sample data |
-| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | Automated tests (248), calculation checks, manual checks, UAT form |
+| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | Automated tests (254), calculation checks, manual checks, UAT form |
+| [docs/AI_HANDOVER_GUIDE.md](docs/AI_HANDOVER_GUIDE.md) | Paste into any AI assistant: project summary, status, how to run, rules, common problems, ready-made prompts |
+| [docs/QA_REPORT.md](docs/QA_REPORT.md) | Full QA pass: problems found, fixes and how each was verified |
 | [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) | Security controls, fixes, accepted risks, deployment checklist |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Step-by-step deployment to Vercel, Render and MongoDB Atlas |
 
@@ -167,7 +169,7 @@ The project deploys for free: website on **Vercel**, API on **Render**, database
 | 9 | Virtual trading engine (atomic orders, fees, transaction history) | ✅ Done |
 | 10 | Portfolio (performance, allocation, reset), watchlist, trading journal | ✅ Done |
 | 11 | Calculators and admin panel | ✅ Done (calculators, announcements, admin dashboard, users, activity log, lesson editor with live preview, company/price CSV/financials management) |
-| 12 | Testing, security review, deployment, documentation | ✅ Done (248 tests, security review, deployment config and guide, architecture, user manual, test report). Still to do by the student: deploy with your own accounts, run the UAT in docs/TEST_REPORT.md |
+| 12 | Testing, security review, deployment, documentation | ✅ Done (254 tests, security review, deployment config and guide, architecture, user manual, test report). Still to do by the student: deploy with your own accounts, run the UAT in docs/TEST_REPORT.md |
 
 Pages that are not built yet show an honest **"Under development — planned for Phase N"** screen (`client/src/routes/plannedPages.js`).
 

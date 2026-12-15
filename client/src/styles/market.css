@@ -157,9 +157,20 @@
   margin-bottom: var(--sp-5);
 }
 
+/* Symbol, sector and Sample badges and the Watch button: one wrapping row */
+.company__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.company__tags .watch-btn {
+  margin-left: 0; /* the row's gap already spaces it */
+}
+
 .company__symbol {
   display: inline-block;
-  margin-right: var(--sp-2);
   padding: 4px 12px;
   border-radius: var(--radius);
   background: var(--navy-800);

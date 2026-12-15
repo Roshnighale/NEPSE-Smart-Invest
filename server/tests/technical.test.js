@@ -112,10 +112,8 @@ describe('GET /api/analysis/technical/:symbol', () => {
     assert.equal((await request(app).get('/api/analysis/technical/ECBL?range=9Y')).status, 400);
   });
 
-  test('404 for unknown company, 422 when no prices are imported', async () => {
+  test('404 for unknown companies and for companies hidden because they have no prices', async () => {
     assert.equal((await request(app).get('/api/analysis/technical/NOPE')).status, 404);
-    const res = await request(app).get('/api/analysis/technical/NABIL');
-    assert.equal(res.status, 422);
-    assert.match(res.body.message, /No price data/);
+    assert.equal((await request(app).get('/api/analysis/technical/NABIL')).status, 404);
   });
 });

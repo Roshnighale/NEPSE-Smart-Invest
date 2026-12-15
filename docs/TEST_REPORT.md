@@ -16,26 +16,27 @@ Testing was done at four levels:
 
 **Run:** `cd server; npm test`
 
-**Result: 248 tests, 248 passed, 0 failed.**
+**Result: 254 tests, 254 passed, 0 failed** (248 at the end of Phase 12, plus 6 added during the QA pass in `docs/QA_REPORT.md`).
 
 | Test file | Tests | What is tested |
 |---|---:|---|
 | `auth.test.js` | 20 | Register (validation, duplicate email, role cannot be chosen), login (wrong password, unknown email, deactivated account), `/me`, forgot/reset password (token hashing, expiry, single use), token rejected after password change, password change |
 | `learn.test.js` | 26 | Seed safety (no duplicates, every lesson valid), curriculum order, lesson page with previous/next across categories, related lessons, progress mark/unmark, glossary filters and search, site search |
 | `dashboard.test.js` | 3 | Dashboard summary for a new and an active user |
-| `market.test.js` | 18 | CSV parsing (column names, bad dates, high/low rules, duplicates), import and re-import, company list/filters/search, company page, price ranges, compare (rebased to 100), dataset source shown |
+| `market.test.js` | 20 | CSV parsing (column names, bad dates, high/low rules, duplicates), import and re-import, company list/filters/search, company page, price ranges, compare (rebased to 100), dataset source shown |
 | `indicators.test.js` | 19 | SMA, EMA, RSI, MACD and Bollinger Bands against hand-calculated values, edge cases (too few prices, flat prices) |
 | `technical.test.js` | 9 | Technical analysis endpoint: default and custom periods, invalid settings, ranges, signals |
 | `ratios.test.js` | 17 | EPS, P/E, ROE, ROA, BVPS, P/B, dividend yield, payout ratio; missing and "not meaningful" cases (e.g. negative earnings) |
 | `fundamental.test.js` | 11 | Fundamental analysis endpoint, sector comparison, growth, companies without financial figures |
 | `fees.test.js` | 10 | Brokerage slabs and minimum, SEBON fee, DP charge, capital gains tax (short/long term, no tax on loss) |
-| `trading.test.js` | 20 | Preview and orders, average cost, realized P/L, not enough cash, overselling, five simultaneous buys or sells cannot overspend or oversell, invalid quantities, unknown or price-less companies, prices never taken from the client, ledger reconciliation |
+| `trading.test.js` | 22 | Preview and orders, average cost, realized P/L, not enough cash, overselling, five simultaneous buys or sells cannot overspend or oversell, invalid quantities, unknown or price-less companies, prices never taken from the client, ledger reconciliation |
 | `portfolio.test.js` | 14 | Valuation, allocation, performance snapshots, portfolio reset, watchlist (duplicates, ownership), journal (CRUD, ownership, links to transactions) |
 | `calculators.test.js` | 8 | Fee, profit/loss (break-even price) and affordable-quantity calculators |
 | `admin.test.js` | 10 | 401/403 on every admin route, overview statistics, user search, activate/deactivate, role change, no self-change, announcements CRUD and drafts |
 | `adminContent.test.js` | 18 | Categories and lessons (block cleaning, error messages per block, drafts hidden, progress moved with a lesson, deletion clean-up), seeds keep admin edits, companies, CSV dry run and import, 2 MB upload limit, sample-data rules, financial figures, delete protection |
 | `robustness.test.js` | 45 | 42 malformed or hostile requests (NoSQL operators, regex bombs, 5 000-character strings, negative pages, broken CSV) never cause a server error; equal login timing for unknown emails; role cannot be changed through the profile |
-| **Total** | **248** | |
+| `rateLimit.test.js` | 2 | API limit counted per account (not per shared IP), limits leave room for classrooms |
+| **Total** | **254** | |
 
 Static checks: `npm run lint` (oxlint) on the client — no warnings; `npm run build` — succeeds, main bundle 476 KB (143 KB gzipped); `npm audit --omit=dev` — 0 vulnerabilities in server and client.
 

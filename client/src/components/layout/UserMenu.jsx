@@ -59,6 +59,7 @@ export default function UserMenu({ onNavigate }) {
       <button
         type="button"
         className="user-menu__toggle"
+        aria-label={`Account menu for ${user.fullName}`}
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}

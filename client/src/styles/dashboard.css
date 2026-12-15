@@ -124,7 +124,8 @@
 
 .stat-card__value {
   margin: 2px 0;
-  font-size: var(--fs-lg);
+  /* shrinks a little on narrow cards so "NPR 1,00,000.00" fits on one line */
+  font-size: clamp(1rem, 1.6vw, var(--fs-lg));
   font-weight: 700;
   line-height: 1.25;
 }
